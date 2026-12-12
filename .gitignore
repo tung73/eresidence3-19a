@@ -6,5 +6,10 @@ video/overlays/
 video/clips/
 video/samples/
 video/qa/
+video/fp-frames/
+video/fp-test*
+video/fp-*-qa.jpg
+video/fp-verify.jpg
+video/fp-blend-check.jpg
 video/soundtrack.wav
 .DS_Store

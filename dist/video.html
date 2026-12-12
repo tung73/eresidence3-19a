@@ -93,8 +93,63 @@
     main {
       max-width: 1060px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 18px 16px 40px;
     }
+    .mode-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      appearance: none;
+      flex: 1 1 240px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #f4f0ea;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover {
+      background: rgba(232, 206, 164, 0.10);
+      border-color: rgba(232, 206, 164, 0.35);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(226, 196, 150, 0.22), rgba(190, 148, 92, 0.12));
+      border-color: #e2c496;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+    }
+    .tab-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .tab-sub {
+      font-size: 11.5px;
+      color: rgba(244, 240, 234, 0.68);
+      margin-top: 2px;
+    }
+    .tab-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(226, 196, 150, 0.18);
+      color: #e8cea4;
+      flex-shrink: 0;
+    }
+    .tab-btn.active .tab-pill {
+      background: #e2c496;
+      color: #12141a;
+    }
+
     .cinema-card {
       background: #141820;
       border: 1px solid rgba(232, 206, 164, 0.18);
@@ -196,6 +251,7 @@
       .meta-bar { padding: 13px 14px; }
       .chapters-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
       .chap-btn { padding: 9px 10px; }
+      .tab-btn { padding: 10px 12px; }
     }
   </style>
 </head>
@@ -205,19 +261,36 @@
       <div class="brand">
         <div class="brand-top">
           <span class="badge">19/F · FLAT A</span>
-          <h1>煥然懿居第三座 · 樓盤廣告實景漫遊</h1>
+          <h1>煥然懿居第三座 · 實景漫遊影片</h1>
         </div>
-        <div class="sub">eResidence Tower 3 · 496 sq ft · 無印風三口之家 · 1:40 HD Film</div>
+        <div class="sub">eResidence Tower 3 · 496 sq ft · 無印風三口之家 · 2 HD Tours</div>
       </div>
       <div class="nav-links">
         <a href="./index.html" class="nav-btn">3D Model</a>
         <a href="./gallery.html" class="nav-btn">20 Photos</a>
-        <a href="./video/eResidence3_Flat19A_Walkthrough.mp4" download="eResidence3_Flat19A_Walkthrough.mp4" class="nav-btn primary">⬇ Download MP4</a>
+        <a id="download-btn" href="./video/eResidence3_Flat19A_FirstPerson_Walkthrough.mp4" download="eResidence3_Flat19A_FirstPerson_Walkthrough.mp4" class="nav-btn primary">⬇ Download MP4</a>
       </div>
     </div>
   </header>
 
   <main>
+    <div class="mode-tabs" role="tablist" aria-label="Select video tour">
+      <button type="button" class="tab-btn active" data-video="first-person" role="tab" aria-selected="true">
+        <div>
+          <div class="tab-title">第一身視角全屋漫步 · First-Person Walk-Through</div>
+          <div class="tab-sub">Continuous eye-level (1.55 m) tour through every room</div>
+        </div>
+        <span class="tab-pill">1:32 · NEW</span>
+      </button>
+      <button type="button" class="tab-btn" data-video="property-film" role="tab" aria-selected="false">
+        <div>
+          <div class="tab-title">樓盤廣告實景影片 · Property Showcase Film</div>
+          <div class="tab-sub">Cinematic architectural edit · Day/evening &amp; bare-to-Muji</div>
+        </div>
+        <span class="tab-pill">1:40 · HD</span>
+      </button>
+    </div>
+
     <div class="cinema-card">
       <div class="video-wrap">
         <video
@@ -225,69 +298,133 @@
           controls
           playsinline
           preload="metadata"
-          poster="./photos/01_dollhouse_south_sun.jpg"
+          poster="./photos/05_entrance_foyer.jpg"
         >
-          <source src="./video/eResidence3_Flat19A_Walkthrough.mp4" type="video/mp4" />
+          <source id="tour-source" src="./video/eResidence3_Flat19A_FirstPerson_Walkthrough.mp4" type="video/mp4" />
           Your browser does not support HTML5 video.
         </video>
       </div>
       <div class="meta-bar">
         <div>
-          <h2 class="meta-title">eResidence Tower 3 · Flat 19A — Muji 無印風 Home Walkthrough</h2>
-          <p class="meta-desc">1 min 40 sec · 30 fps HD · Ambient Felt-Piano Soundtrack · Tap any chapter below to jump directly to a room.</p>
+          <h2 class="meta-title" id="meta-title">First-Person Walk-Through — eResidence Tower 3 · Flat 19A</h2>
+          <p class="meta-desc" id="meta-desc">1 min 32 sec · 1280×720 30 fps · Eye-level 1.55 m continuous walk · Soft Piano Soundtrack</p>
         </div>
       </div>
     </div>
 
     <section class="chapters-section">
-      <h3 class="section-label">Walkthrough Chapters · 影片章節導覽</h3>
+      <h3 class="section-label" id="chapters-label">Walkthrough Stops · 房間動線導覽</h3>
       <div class="chapters-grid" id="chapters"></div>
     </section>
   </main>
 
   <script>
-    const CHAPTERS = [
-      { t: 0,    zh: '19樓外觀及片頭',   en: '19/F Facade & Title' },
-      { t: 8,    zh: '清水變無印實景',   en: 'Bare → Muji Transform' },
-      { t: 16,   zh: '毫米建築平面圖',   en: 'Architectural Plan (mm)' },
-      { t: 21,   zh: '玄關歸家視野',     en: 'Entrance Foyer' },
-      { t: 26,   zh: '訂造無印玄關櫃',   en: 'Custom Muji Cabinet' },
-      { t: 33,   zh: '實木家庭飯廳',     en: 'Dining Corner' },
-      { t: 39,   zh: '5.3米長直客飯廳',  en: 'Living Hall Panorama' },
-      { t: 44,   zh: '燕麥梳化暖陽區',   en: 'Sofa · Golden Hour' },
-      { t: 49,   zh: '原木格柵電視牆',   en: 'Slatted Oak TV Wall' },
-      { t: 54,   zh: '南向露台休閒角',   en: 'South Balcony' },
-      { t: 59,   zh: '明火L形梗廚',      en: 'Enclosed Kitchen' },
-      { t: 64,   zh: '明廁玻璃淋浴間',   en: 'Bathroom Suite' },
-      { t: 69,   zh: '兒童房高架床',     en: 'Kid BR1 · Loft Bed' },
-      { t: 74,   zh: '床底三門大衣櫃',   en: 'Under-Bed Wardrobe' },
-      { t: 79,   zh: '南窗實木書枱',     en: 'Kid Study Corner' },
-      { t: 84,   zh: '主人睡房入牆櫃',   en: 'Master Bedroom' },
-      { t: 89,   zh: '溫馨夜色床頭燈',   en: 'Twilight → Evening' },
-      { t: 94,   zh: '夜色鳥瞰及片尾',   en: 'Evening Dollhouse Finale' },
-    ];
+    const VIDEOS = {
+      'first-person': {
+        src: './video/eResidence3_Flat19A_FirstPerson_Walkthrough.mp4',
+        filename: 'eResidence3_Flat19A_FirstPerson_Walkthrough.mp4',
+        poster: './photos/05_entrance_foyer.jpg',
+        title: 'First-Person Walk-Through — eResidence Tower 3 · Flat 19A',
+        desc: '1 min 32 sec · 1280×720 30 fps · Eye-level 1.55 m continuous walk through every room · Soft Piano Soundtrack',
+        label: 'Walkthrough Stops · 房間動線導覽',
+        chapters: [
+          { t: 0,    zh: '玄關入屋視野',   en: 'Entrance Foyer' },
+          { t: 6.4,  zh: '訂製無印玄關櫃', en: 'Custom Muji Cabinet' },
+          { t: 11.1, zh: '客飯廳及電視牆', en: 'Living & Dining Hall' },
+          { t: 25.8, zh: '南向露台',       en: 'South Balcony' },
+          { t: 38.9, zh: '明火L形梗廚',    en: 'Enclosed Kitchen' },
+          { t: 52.5, zh: '浴室套間',       en: 'Bathroom Suite' },
+          { t: 61.0, zh: '兒童房高架床',   en: "Kid's Room · Loft Bed & Desk" },
+          { t: 75.6, zh: '主人睡房',       en: 'Master Bedroom' },
+        ],
+      },
+      'property-film': {
+        src: './video/eResidence3_Flat19A_Walkthrough.mp4',
+        filename: 'eResidence3_Flat19A_Walkthrough.mp4',
+        poster: './photos/01_dollhouse_south_sun.jpg',
+        title: 'eResidence Tower 3 · Flat 19A — Muji 無印風 Property Showcase Film',
+        desc: '1 min 40 sec · 30 fps HD · Ambient Felt-Piano Soundtrack · Tap any chapter below to jump directly to a room.',
+        label: 'Showcase Chapters · 影片章節導覽',
+        chapters: [
+          { t: 0,    zh: '19樓外觀及片頭',   en: '19/F Facade & Title' },
+          { t: 8,    zh: '清水變無印實景',   en: 'Bare → Muji Transform' },
+          { t: 16,   zh: '毫米建築平面圖',   en: 'Architectural Plan (mm)' },
+          { t: 21,   zh: '玄關歸家視野',     en: 'Entrance Foyer' },
+          { t: 26,   zh: '訂造無印玄關櫃',   en: 'Custom Muji Cabinet' },
+          { t: 33,   zh: '實木家庭飯廳',     en: 'Dining Corner' },
+          { t: 39,   zh: '5.3米長直客飯廳',  en: 'Living Hall Panorama' },
+          { t: 44,   zh: '燕麥梳化暖陽區',   en: 'Sofa · Golden Hour' },
+          { t: 49,   zh: '原木格柵電視牆',   en: 'Slatted Oak TV Wall' },
+          { t: 54,   zh: '南向露台休閒角',   en: 'South Balcony' },
+          { t: 59,   zh: '明火L形梗廚',      en: 'Enclosed Kitchen' },
+          { t: 64,   zh: '明廁玻璃淋浴間',   en: 'Bathroom Suite' },
+          { t: 69,   zh: '兒童房高架床',     en: 'Kid BR1 · Loft Bed' },
+          { t: 74,   zh: '床底三門大衣櫃',   en: 'Under-Bed Wardrobe' },
+          { t: 79,   zh: '南窗實木書枱',     en: 'Kid Study Corner' },
+          { t: 84,   zh: '主人睡房入牆櫃',   en: 'Master Bedroom' },
+          { t: 89,   zh: '溫馨夜色床頭燈',   en: 'Twilight → Evening' },
+          { t: 94,   zh: '夜色鳥瞰及片尾',   en: 'Evening Dollhouse Finale' },
+        ],
+      },
+    };
 
     const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
     const video = document.getElementById('tour-video');
+    const source = document.getElementById('tour-source');
     const grid = document.getElementById('chapters');
+    const metaTitle = document.getElementById('meta-title');
+    const metaDesc = document.getElementById('meta-desc');
+    const chapLabel = document.getElementById('chapters-label');
+    const dlBtn = document.getElementById('download-btn');
+    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
 
-    const btns = CHAPTERS.map((ch) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'chap-btn';
-      btn.innerHTML = `
-        <div>
-          <div class="chap-name">${ch.zh}</div>
-          <div class="chap-en">${ch.en}</div>
-        </div>
-        <span class="chap-time">${fmt(ch.t)}</span>
-      `;
-      btn.addEventListener('click', () => {
-        video.currentTime = ch.t;
-        video.play().catch(() => {});
+    let btns = [];
+
+    function selectVideo(key, autoplay = false) {
+      const cfg = VIDEOS[key] || VIDEOS['first-person'];
+      tabs.forEach((b) => {
+        const active = b.dataset.video === key;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
       });
-      grid.appendChild(btn);
-      return { btn, t: ch.t };
+      video.pause();
+      video.poster = cfg.poster;
+      source.src = cfg.src;
+      video.load();
+      if (autoplay) video.play().catch(() => {});
+
+      metaTitle.textContent = cfg.title;
+      metaDesc.textContent = cfg.desc;
+      chapLabel.textContent = cfg.label;
+      dlBtn.href = cfg.src;
+      dlBtn.setAttribute('download', cfg.filename);
+
+      grid.innerHTML = '';
+      btns = cfg.chapters.map((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chap-btn' + (idx === 0 ? ' active' : '');
+        btn.innerHTML = `
+          <div>
+            <div class="chap-name">${ch.zh}</div>
+            <div class="chap-en">${ch.en}</div>
+          </div>
+          <span class="chap-time">${fmt(ch.t)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          video.currentTime = ch.t;
+          video.play().catch(() => {});
+        });
+        grid.appendChild(btn);
+        return { btn, t: ch.t };
+      });
+      if (history.replaceState) {
+        history.replaceState(null, '', '#' + key);
+      }
+    }
+
+    tabs.forEach((b) => {
+      b.addEventListener('click', () => selectVideo(b.dataset.video, false));
     });
 
     video.addEventListener('timeupdate', () => {
@@ -298,6 +435,9 @@
       }
       btns.forEach((b, i) => b.btn.classList.toggle('active', i === activeIdx));
     });
+
+    const initialHash = (location.hash || '').replace('#', '');
+    selectVideo(VIDEOS[initialHash] ? initialHash : 'first-person', false);
   </script>
 </body>
 </html>
