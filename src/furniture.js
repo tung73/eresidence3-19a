@@ -679,87 +679,152 @@ function buildMasterBedroom(parent, mats) {
 }
 
 // ============================================================================
-// 5. BEDROOM 1 — 7-YEAR-OLD KID'S MUJI ROOM (2100 x 2100 mm, zero door clash!)
+// 5. BEDROOM 1 — 7-YEAR-OLD KID'S MUJI ROOM (2100 x 2100 mm)
+//    - On RIGHT when entering (+Z, W_BR1_BOTTOM): Muji Oak 高架床 (Loft Bed)
+//    - Underneath 高架床: Built-in 3-door Muji Wardrobe + drawers + schoolbag cubbies
+//    - On LEFT by bright South window (-Z, W_BR1_TOP): Muji Study Desk + 2-tier bookshelves
+//    - Door swing (X = 5150..5910, Z = 2940..3700) is 100% clear!
 // ============================================================================
 function buildKidsBedroom1(parent, mats) {
   const g = new THREE.Group();
   g.name = 'Muji_KidsBedroom1';
 
-  // Door swing is X = 5150..5910, Z = 2940..3700 -> kept 100% clear!
+  // --- 1. MUJI SOLID OAK 高架床 (LOFT BED) on the RIGHT side when entering (W_BR1_BOTTOM) ---
+  // Footprint: X = 5165..7235 (2070mm long) × Z = 3995..4965 (970mm deep), Deck Y = 1660..1730 mm
+  const lx0 = mm(5165), lx1 = mm(7235);
+  const lz0 = mm(3995), lz1 = mm(4965);
+  const deckY0 = 1.66;
+  const deckY1 = 1.735;
+  const railTopY = 2.16;
+  const postT = 0.056;
 
-  // --- 1. Custom Muji Single Storage Platform Bed along bright South window (X = 6310..7230, Z = 2920..4860) ---
-  const bx0 = mm(6310), bx1 = mm(7230);
-  const bz0 = mm(2920), bz1 = mm(4860);
-  // Oak storage base with 3 kid-height pull-out drawers facing -X
-  addBox(g, bx0, bx1, 0.04, 0.34, bz0, bz1, mats.mujiOak);
-  for (let i = 0; i < 3; i++) {
-    const dz0 = bz0 + 0.06 + i * 0.61;
-    addBox(g, bx0 - 0.012, bx0, 0.06, 0.31, dz0, dz0 + 0.57, mats.mujiCream);
-    addBox(g, bx0 - 0.022, bx0 - 0.01, 0.175, 0.195, dz0 + 0.21, dz0 + 0.36, mats.mujiOakDark, { cast: false });
+  // 4 sturdy solid oak structural corner posts (floor to guardrail top!)
+  addBox(g, lx0, lx0 + postT, 0, railTopY, lz0, lz0 + postT, mats.mujiOak);
+  addBox(g, lx1 - postT, lx1, 0, railTopY, lz0, lz0 + postT, mats.mujiOak);
+  addBox(g, lx0, lx0 + postT, 0, railTopY, lz1 - postT, lz1, mats.mujiOak);
+  addBox(g, lx1 - postT, lx1, 0, railTopY, lz1 - postT, lz1, mats.mujiOak);
+
+  // Main horizontal loft deck & side oak fascia beams
+  addBox(g, lx0, lx1, deckY0, deckY1, lz0, lz1, mats.mujiOak);
+  // Subtle warm under-loft LED light strip illuminating the wardrobe & play zone
+  addBox(g, lx0 + 0.55, lx1 - 0.12, deckY0 - 0.012, deckY0, lz0 + 0.14, lz0 + 0.17, mats.emissiveWarm, { cast: false });
+
+  // Safe Slatted Muji Oak Guardrail along front (Z = lz0) with climb-in gap above ladder (X = 5165..5620)
+  const guardStartX = mm(5620);
+  addBox(g, guardStartX, lx1, railTopY - 0.038, railTopY, lz0, lz0 + 0.044, mats.mujiOak); // top handrail
+  addBox(g, guardStartX, lx1, deckY1 + 0.14, deckY1 + 0.17, lz0 + 0.008, lz0 + 0.036, mats.mujiOak); // mid rail
+  // Vertical safety spindles along front guardrail
+  const spindleCount = 11;
+  for (let i = 0; i <= spindleCount; i++) {
+    const sx = guardStartX + (i / spindleCount) * (lx1 - postT - guardStartX);
+    addBox(g, sx, sx + 0.024, deckY1, railTopY - 0.038, lz0 + 0.01, lz0 + 0.034, mats.mujiOak);
   }
-  // Headboard at top wall (Z = 2920) & cozy low oak safety rail along inner edge
-  addBox(g, bx0, bx1, 0.34, 0.92, bz0, bz0 + 0.05, mats.mujiOak);
-  addBox(g, bx0, bx0 + 0.032, 0.34, 0.66, bz0 + 0.05, bz0 + 1.05, mats.mujiOak);
-  // Kid's mattress, washed-cotton cream duvet & calm Muji dusty-blue throw + cushions
-  addBox(g, bx0 + 0.025, bx1 - 0.02, 0.34, 0.50, bz0 + 0.055, bz1 - 0.02, mats.ceramicWhite);
-  addBox(g, bx0 + 0.01, bx1, 0.38, 0.535, bz0 + 0.48, bz1, mats.linenCream);
-  addBox(g, bx0 + 0.005, bx1 + 0.005, 0.39, 0.55, bz1 - 0.45, bz1 + 0.01, mats.kidBlue);
-  // Pillows (cream + sage + mustard accent!)
-  addBox(g, bx0 + 0.14, bx1 - 0.14, 0.50, 0.66, bz0 + 0.08, bz0 + 0.38, mats.linenOatmeal);
-  addBox(g, bx0 + 0.22, bx0 + 0.54, 0.50, 0.68, bz0 + 0.32, bz0 + 0.46, mats.kidMustard);
+  // End safety guardrails (left against wall & right against South window!)
+  addBox(g, lx0, lx0 + 0.04, deckY1, railTopY - 0.02, lz0 + postT, lz1 - postT, mats.mujiOak);
+  addBox(g, lx1 - 0.04, lx1, railTopY - 0.038, railTopY, lz0 + postT, lz1 - postT, mats.mujiOak);
+  for (let i = 1; i <= 5; i++) {
+    const sz = lz0 + postT + (i / 6) * (lz1 - lz0 - postT * 2);
+    addBox(g, lx1 - 0.034, lx1 - 0.01, deckY1, railTopY - 0.038, sz - 0.012, sz + 0.012, mats.mujiOak);
+  }
 
-  // --- 2. 7-Year-Old Homework Study Desk & Overhead Bookshelf (along bottom wall: X = 5170..6250, Z = 4470..4960) ---
-  const dx0 = mm(5170), dx1 = mm(6250);
-  const dz0 = mm(4470), dz1 = mm(4960);
+  // Solid Oak Climb-Up Ladder on front-left of loft bed (X = 5215..5595, flush to front rail!)
+  const ladX0 = mm(5215), ladX1 = mm(5595);
+  const ladZ0 = lz0 - 0.045, ladZ1 = lz0;
+  addBox(g, ladX0, ladX0 + 0.036, 0, railTopY - 0.18, ladZ0, ladZ1, mats.mujiOak);
+  addBox(g, ladX1 - 0.036, ladX1, 0, railTopY - 0.18, ladZ0, ladZ1, mats.mujiOak);
+  for (const ry of [0.30, 0.62, 0.94, 1.26, 1.58]) {
+    addBox(g, ladX0 + 0.036, ladX1 - 0.036, ry, ry + 0.028, ladZ0 - 0.008, ladZ1 + 0.008, mats.mujiOakDark);
+  }
+
+  // Upper Loft Mattress (3ft x 6ft single: X = 5320..7195, Z = 4035..4930) + Muji Bedding
+  const mx0 = mm(5320), mx1 = mm(7195);
+  const mz0 = mm(4035), mz1 = mm(4930);
+  addBox(g, mx0, mx1, deckY1, deckY1 + 0.135, mz0, mz1, mats.ceramicWhite); // mattress
+  addBox(g, mx0 + 0.44, mx1 + 0.005, deckY1 + 0.04, deckY1 + 0.165, mz0 - 0.005, mz1 + 0.005, mats.linenCream); // washed cotton duvet
+  addBox(g, mx1 - 0.48, mx1 + 0.008, deckY1 + 0.045, deckY1 + 0.178, mz0 - 0.008, mz1 + 0.008, mats.kidBlue); // dusty-blue Muji throw
+  // Pillows at head (left end, X = 5340..5680) + mustard accent cushion
+  addBox(g, mx0 + 0.04, mx0 + 0.36, deckY1 + 0.135, deckY1 + 0.275, mz0 + 0.12, mz1 - 0.12, mats.linenOatmeal);
+  addBox(g, mx0 + 0.30, mx0 + 0.46, deckY1 + 0.135, deckY1 + 0.29, mz0 + 0.24, mz0 + 0.56, mats.kidMustard);
+
+  // --- 2. BUILT-IN MUJI WARDROBE UNDER THE 高架床 (X = 5640..7195, Z = 4345..4955, H = 1655 mm) ---
+  // Recessed cleanly under the loft bed (depth 610 mm, doors facing -Z into open room!)
+  const wx0 = mm(5640), wx1 = mm(7195);
+  const wz0 = mm(4345), wz1 = mm(4955);
+  const wH = deckY0 - 0.004;
+  // Natural oak surround & plinth
+  addBox(g, wx0, wx1, 0, 0.055, wz0 + 0.015, wz1, mats.mujiOak);
+  addBox(g, wx0, wx0 + 0.026, 0, wH, wz0, wz1, mats.mujiOak);
+  addBox(g, wx1 - 0.026, wx1, 0, wH, wz0, wz1, mats.mujiOak);
+  // Wardrobe carcass
+  addBox(g, wx0 + 0.026, wx1 - 0.026, 0.055, wH, wz0 + 0.024, wz1, mats.mujiCream);
+  // 3 full-height matte cream wardrobe doors + 2 lower wide oak drawers on right bays!
+  const bayW = (wx1 - wx0 - 0.052) / 3;
+  for (let i = 0; i < 3; i++) {
+    const dx0 = wx0 + 0.026 + i * bayW + 0.003;
+    const dx1 = wx0 + 0.026 + (i + 1) * bayW - 0.003;
+    if (i < 2) {
+      // Full-height hanging clothes double doors (left + middle bays)
+      addBox(g, dx0, dx1, 0.058, wH - 0.006, wz0, wz0 + 0.022, mats.mujiCream);
+      const hx = i === 0 ? dx1 - 0.042 : dx0 + 0.022;
+      addBox(g, hx, hx + 0.02, 0.72, 1.02, wz0 - 0.02, wz0, mats.mujiOak);
+    } else {
+      // Right bay: upper cream cupboard + 2 natural oak pull-out drawers for kid's folded clothes!
+      addBox(g, dx0, dx1, 0.50, wH - 0.006, wz0, wz0 + 0.022, mats.mujiCream);
+      addBox(g, dx0 + 0.022, dx0 + 0.042, 0.76, 1.02, wz0 - 0.02, wz0, mats.mujiOak);
+      for (const [ry0, ry1] of [[0.06, 0.27], [0.278, 0.492]]) {
+        addBox(g, dx0, dx1, ry0, ry1, wz0, wz0 + 0.022, mats.mujiOak);
+        const mx = (dx0 + dx1) * 0.5;
+        addBox(g, mx - 0.06, mx + 0.06, (ry0 + ry1) * 0.5 - 0.01, (ry0 + ry1) * 0.5 + 0.01, wz0 - 0.018, wz0, mats.mujiOakDark);
+      }
+    }
+  }
+
+  // Open Kid's Schoolbag & Rattan Toy Cubbies tucked under left end behind ladder (X = 5195..5630, Z = 4380..4955)
+  const cx0 = mm(5195), cx1 = mm(5630);
+  const cz0 = mm(4380), cz1 = mm(4955);
+  addBox(g, cx0, cx1, 0.05, 0.075, cz0, cz1, mats.mujiOak);
+  addBox(g, cx0, cx1, 0.52, 0.545, cz0, cz1, mats.mujiOak);
+  addBox(g, cx0, cx1, 1.02, 1.045, cz0, cz1, mats.mujiOak);
+  addBox(g, cx0 + 0.04, cx1 - 0.04, 0.075, 0.34, cz0 + 0.04, cz1 - 0.06, mats.seagrassBasket);
+  addBox(g, cx0 + 0.04, cx1 - 0.04, 0.545, 0.80, cz0 + 0.04, cz1 - 0.06, mats.seagrassBasket);
+
+  // --- 3. 7-YEAR-OLD MUJI STUDY DESK & BOOKSHELVES on LEFT by Bright South Window (W_BR1_TOP) ---
+  // Positioned at X = 6010..7225 (1215 mm wide!), Z = 2890..3410 (520 mm deep) -> 100% clear of open door (X <= 5910)!
+  const dx0 = mm(6010), dx1 = mm(7225);
+  const dz0 = mm(2890), dz1 = mm(3410);
   const dH = 0.72;
+  // Solid oak tabletop & twin under-desk cream drawers
   addBox(g, dx0, dx1, dH - 0.03, dH, dz0, dz1, mats.mujiOak);
   addBox(g, dx0 + 0.03, dx1 - 0.03, dH - 0.11, dH - 0.03, dz0 + 0.02, dz1 - 0.02, mats.mujiCream);
   for (const [lx, lz] of [[dx0 + 0.035, dz0 + 0.04], [dx1 - 0.035, dz0 + 0.04], [dx0 + 0.035, dz1 - 0.04], [dx1 - 0.035, dz1 - 0.04]]) {
     addBox(g, lx - 0.018, lx + 0.018, 0, dH - 0.03, lz - 0.018, lz + 0.018, mats.mujiOak);
   }
-  // Desk lamp, sketchbook & pencil cup for the 7-year-old!
-  addCyl(g, 0.055, 0.06, 0.02, mm(5320), dH + 0.01, mm(4820), mats.ceramicWhite, { seg: 14 });
-  addCyl(g, 0.008, 0.008, 0.32, mm(5320), dH + 0.17, mm(4840), mats.mujiOak, { seg: 8 });
-  addCyl(g, 0.055, 0.08, 0.09, mm(5360), dH + 0.32, mm(4790), mats.lampShade, { seg: 16, cast: false });
-  addBox(g, mm(5580), mm(5860), dH, dH + 0.012, mm(4620), mm(4830), mats.ceramicWhite, { cast: false }); // open sketchbook
-  addCyl(g, 0.03, 0.028, 0.085, mm(6040), dH + 0.042, mm(4840), mats.kidBlue, { seg: 12, cast: false }); // pencil cup
+  // Warm Muji study lamp, open sketchbook & colorful pencil cup
+  addCyl(g, 0.055, 0.06, 0.02, mm(6160), dH + 0.01, mm(3030), mats.ceramicWhite, { seg: 14 });
+  addCyl(g, 0.008, 0.008, 0.32, mm(6160), dH + 0.17, mm(3010), mats.mujiOak, { seg: 8 });
+  addCyl(g, 0.055, 0.08, 0.09, mm(6200), dH + 0.32, mm(3060), mats.lampShade, { seg: 16, cast: false });
+  addBox(g, mm(6460), mm(6760), dH, dH + 0.012, mm(3060), mm(3270), mats.ceramicWhite, { cast: false });
+  addCyl(g, 0.03, 0.028, 0.085, mm(7040), dH + 0.042, mm(3020), mats.kidBlue, { seg: 12, cast: false });
 
-  // Ergonomic Muji Kid's Study Chair tucked in front of desk
-  addMujiChair(g, mm(5710), mm(4260), Math.PI, mats, 0.90);
+  // Ergonomic Muji Kid's Study Chair facing -Z toward desk (tucked cleanly in aisle!)
+  addMujiChair(g, mm(6620), mm(3600), 0, mats, 0.90);
 
-  // Floating 2-Tier Oak Bookshelf above desk (Y = 1.38 & 1.72) filled with colorful storybooks!
-  for (const sy of [1.38, 1.72]) {
-    addBox(g, dx0 + 0.04, dx1 - 0.04, sy, sy + 0.026, mm(4730), mm(4965), mats.mujiOak);
+  // 2-Tier Floating Oak Bookshelf above desk (Y = 1.38 & 1.74 — cleanly below the A/C unit at Y = 2.48!)
+  for (const sy of [1.38, 1.74]) {
+    addBox(g, dx0 + 0.04, dx1 - 0.04, sy, sy + 0.026, mm(2885), mm(3110), mats.mujiOak);
   }
   const bookMats = [mats.kidBlue, mats.linenSage, mats.kidMustard, mats.linenTerracotta, mats.linenCream, mats.mujiOakDark];
-  for (let i = 0; i < 11; i++) {
-    const bx = dx0 + 0.09 + i * 0.042;
+  for (let i = 0; i < 12; i++) {
+    const bx = dx0 + 0.09 + i * 0.044;
     const bh = 0.19 + (i % 3) * 0.03;
-    addBox(g, bx, bx + 0.034, 1.406, 1.406 + bh, mm(4780), mm(4945), bookMats[i % bookMats.length], { cast: false });
+    addBox(g, bx, bx + 0.034, 1.406, 1.406 + bh, mm(2905), mm(3070), bookMats[i % bookMats.length], { cast: false });
   }
-  // Cute woven toy storage cube on top shelf
-  addBox(g, dx1 - 0.34, dx1 - 0.08, 1.746, 1.96, mm(4750), mm(4950), mats.seagrassBasket, { cast: false });
-  addFramedArt(g, mm(5710), 1.08, mm(4962), 0.38, 0.30, 'z-', 'kids', mats);
+  addBox(g, dx1 - 0.34, dx1 - 0.08, 1.766, 1.98, mm(2895), mm(3095), mats.seagrassBasket, { cast: false });
+  addFramedArt(g, mm(6620), 1.07, mm(2882), 0.42, 0.32, 'z+', 'kids', mats);
 
-  // --- 3. Slim Muji Kid's Wardrobe & Toy Cubbies along left wall below door (X = 5160..5580, Z = 3740..4450) ---
-  const kwx0 = mm(5160), kwx1 = mm(5580);
-  const kwz0 = mm(3740), kwz1 = mm(4450);
-  addBox(g, kwx0, kwx1, 0, 2.38, kwz0, kwz1, mats.mujiOak);
-  // Lower open toy cubbies with 2 Muji woven rattan baskets (kid-accessible!)
-  addBox(g, kwx0 + 0.02, kwx1, 0.06, 0.72, kwz0 + 0.025, kwz1 - 0.025, mats.mujiOakDark);
-  addBox(g, kwx0 + 0.04, kwx1 - 0.02, 0.07, 0.32, kwz0 + 0.05, kwz0 + 0.33, mats.seagrassBasket);
-  addBox(g, kwx0 + 0.04, kwx1 - 0.02, 0.07, 0.32, kwz0 + 0.36, kwz1 - 0.05, mats.seagrassBasket);
-  addBox(g, kwx0 + 0.02, kwx1, 0.36, 0.385, kwz0 + 0.02, kwz1 - 0.02, mats.mujiOak);
-  // Upper double matte-cream wardrobe doors (Y = 0.72..2.35)
-  const kMidZ = (kwz0 + kwz1) * 0.5;
-  addBox(g, kwx1 - 0.015, kwx1 + 0.008, 0.72, 2.35, kwz0 + 0.015, kMidZ - 0.004, mats.mujiCream);
-  addBox(g, kwx1 - 0.015, kwx1 + 0.008, 0.72, 2.35, kMidZ + 0.004, kwz1 - 0.015, mats.mujiCream);
-  addBox(g, kwx1 + 0.008, kwx1 + 0.024, 1.15, 1.38, kMidZ - 0.032, kMidZ - 0.016, mats.mujiOak);
-  addBox(g, kwx1 + 0.008, kwx1 + 0.024, 1.15, 1.38, kMidZ + 0.016, kMidZ + 0.032, mats.mujiOak);
-
-  // --- 4. Soft Round Play Rug & Sheer Window Blind ---
-  addCyl(g, 0.44, 0.44, 0.008, mm(5880), 0.004, mm(3650), mats.linenCream, { seg: 28, cast: false });
-  addBox(g, mm(7185), mm(7235), 2.15, 2.36, mm(3180), mm(4880), mats.drapeCurtain, { cast: false }); // rolled Muji linen Roman blind
+  // --- 4. Soft Round Woven Floor Rug & Linen Window Blind ---
+  addCyl(g, 0.38, 0.38, 0.008, mm(5980), 0.004, mm(3720), mats.linenCream, { seg: 28, cast: false });
+  addBox(g, mm(7185), mm(7235), 2.18, 2.36, mm(3180), mm(4880), mats.drapeCurtain, { cast: false });
 
   parent.add(g);
 }

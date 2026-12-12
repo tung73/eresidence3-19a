@@ -142,11 +142,11 @@ const CAMERA_PRESETS = {
   },
   br1: {
     label: 'Kid BR1 (7yo)',
-    pos: toWorld(6.05, 1.50, 3.06),
-    target: toWorld(5.88, 0.96, 4.78),
+    pos: toWorld(5.32, 1.44, 3.56),
+    target: toWorld(6.78, 1.18, 3.96),
     ceiling: true,
-    fov: 64,
-    info: '7yo Kid’s Room (BR1): Storage platform bed by South window, study desk + bookshelves & toy wardrobe',
+    fov: 68,
+    info: '7yo Kid’s Room (BR1): Muji oak 高架床 (loft bed) + 3-door wardrobe underneath on right · Study desk by South window on left',
   },
   mbr: {
     label: 'Master BR',
