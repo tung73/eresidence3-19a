@@ -201,16 +201,24 @@ function computeResponsivePose(presetKey) {
   let fov = p.fov;
 
   if (aspect < 1.0) {
-    // Portrait phone screen: widen vertical FOV gently & step overview cameras back so flat fits edge-to-edge
+    // Portrait phone screen: center flat horizontally and widen vertical FOV gently
     const isOverview = presetKey === 'dollhouse' || presetKey === 'plan2d' || presetKey === 'exterior';
     if (isOverview) {
-      const pullFactor = THREE.MathUtils.clamp(1.05 / Math.max(aspect, 0.45), 1.0, 2.05);
+      if (presetKey === 'dollhouse') {
+        target.x += 0.58;
+        target.z -= 0.48;
+      }
+      const pullFactor = THREE.MathUtils.clamp(1.18 / Math.max(aspect, 0.46), 1.0, 2.28);
       const offset = pos.clone().sub(target).multiplyScalar(pullFactor);
       pos.copy(target).add(offset);
-      fov = Math.min(50, p.fov + 8);
+      fov = Math.min(52, p.fov + 8);
     } else {
-      // Interior rooms on portrait phones: slightly wider FOV so side walls/furniture stay visible
-      fov = Math.min(74, p.fov + Math.round((1.0 - aspect) * 24));
+      // Interior rooms on portrait phones: wider FOV so side walls/cabinet stool stay in frame
+      if (presetKey === 'muji_cabinet') {
+        target.x += 0.12;
+        pos.z -= 0.14;
+      }
+      fov = Math.min(78, p.fov + Math.round((1.0 - aspect) * 28));
     }
   }
   return { pos, target, fov };
