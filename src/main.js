@@ -86,6 +86,7 @@ const state = {
   lighting: 'noon',
   activeView: 'dollhouse',
   keys: new Set(),
+  navDirs: new Set(),
 };
 
 arch.ceilingGroup.visible = state.ceilingOn;
@@ -208,7 +209,7 @@ function scheduleSharpen() {
   if (sharpenTimer) clearTimeout(sharpenTimer);
   sharpenTimer = setTimeout(() => {
     sharpenTimer = null;
-    if (!isInteracting && !camTween && state.keys.size === 0) {
+    if (!isInteracting && !camTween && state.keys.size === 0 && state.navDirs.size === 0) {
       setRenderDpi(HIGH_DPI);
       scheduleRender(false);
     }
@@ -411,10 +412,25 @@ controls.addEventListener('end', () => {
   scheduleRender(false);
 });
 
-// Keyboard WASD / Arrow smooth walkthrough navigation
+// Unified 6-Axis Camera Movement (Keyboard WASD/Arrows/Q/E + On-Screen Touch/Mouse Move Pad)
+const KEY_TO_DIR = {
+  w: 'forward',
+  arrowup: 'forward',
+  s: 'backward',
+  arrowdown: 'backward',
+  a: 'left',
+  arrowleft: 'left',
+  d: 'right',
+  arrowright: 'right',
+  e: 'up',
+  pageup: 'up',
+  q: 'down',
+  pagedown: 'down',
+};
+
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+  if (KEY_TO_DIR[k]) {
     state.keys.add(k);
     camTween = null;
     setRenderDpi(INTERACTIVE_DPI);
@@ -423,7 +439,116 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => {
   state.keys.delete(e.key.toLowerCase());
-  if (state.keys.size === 0) scheduleSharpen();
+  if (state.keys.size === 0 && state.navDirs.size === 0) scheduleSharpen();
+});
+window.addEventListener('blur', () => {
+  state.keys.clear();
+  state.navDirs.clear();
+  document.querySelectorAll('[data-move].is-pressed').forEach((b) => b.classList.remove('is-pressed'));
+  scheduleSharpen();
+});
+
+const navPadEl = document.getElementById('nav-pad');
+const navPadToggleBtn = document.getElementById('btn-nav-pad');
+const navPadCollapseBtn = document.getElementById('btn-nav-collapse');
+
+function setNavPadOpen(open) {
+  if (!navPadEl) return;
+  navPadEl.classList.toggle('is-collapsed', !open);
+  if (navPadToggleBtn) navPadToggleBtn.classList.toggle('is-active', open);
+  if (navPadCollapseBtn) {
+    navPadCollapseBtn.textContent = open ? '−' : '+';
+    navPadCollapseBtn.setAttribute('aria-label', open ? 'Collapse move controls' : 'Expand move controls');
+  }
+}
+navPadToggleBtn?.addEventListener('click', () => {
+  setNavPadOpen(navPadEl?.classList.contains('is-collapsed'));
+});
+navPadCollapseBtn?.addEventListener('click', () => {
+  setNavPadOpen(navPadEl?.classList.contains('is-collapsed'));
+});
+
+function getActiveMoveDirs() {
+  const dirs = new Set(state.navDirs);
+  for (const k of state.keys) {
+    if (KEY_TO_DIR[k]) dirs.add(KEY_TO_DIR[k]);
+  }
+  return dirs;
+}
+
+function applyCameraMove(dirs, dt) {
+  if (!dirs || dirs.size === 0) return false;
+  const dist = camera.position.distanceTo(controls.target);
+  const indoorFactor = THREE.MathUtils.clamp((dist - 1.2) / 7.5, 0, 1);
+  const horizSpeed = THREE.MathUtils.lerp(1.85, 3.55, indoorFactor) * dt;
+  const vertSpeed = THREE.MathUtils.lerp(1.20, 2.40, indoorFactor) * dt;
+
+  camera.getWorldDirection(forward);
+  forward.y = 0;
+  if (forward.lengthSq() < 1e-5) {
+    forward.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    forward.y = 0;
+  }
+  forward.normalize();
+  right.crossVectors(forward, camera.up).normalize();
+
+  const move = new THREE.Vector3();
+  if (dirs.has('forward')) move.add(forward);
+  if (dirs.has('backward')) move.sub(forward);
+  if (dirs.has('right')) move.add(right);
+  if (dirs.has('left')) move.sub(right);
+
+  let moved = false;
+  if (move.lengthSq() > 0) {
+    move.normalize().multiplyScalar(horizSpeed);
+    camera.position.add(move);
+    controls.target.add(move);
+    moved = true;
+  }
+
+  let dy = 0;
+  if (dirs.has('up')) dy += vertSpeed;
+  if (dirs.has('down')) dy -= vertSpeed;
+  if (Math.abs(dy) > 1e-6) {
+    const minY = 0.25;
+    const maxY = 22.0;
+    const clampedCamY = THREE.MathUtils.clamp(camera.position.y + dy, minY, maxY);
+    const actualDy = clampedCamY - camera.position.y;
+    if (Math.abs(actualDy) > 1e-6) {
+      camera.position.y = clampedCamY;
+      controls.target.y = THREE.MathUtils.clamp(controls.target.y + actualDy, -0.5, maxY);
+      moved = true;
+    }
+  }
+  return moved;
+}
+
+// Press-and-hold + crisp single-tap pointer events for all 6 on-screen Move Pad buttons
+document.querySelectorAll('[data-move]').forEach((btn) => {
+  const dir = btn.dataset.move;
+  const release = () => {
+    if (!state.navDirs.has(dir)) return;
+    state.navDirs.delete(dir);
+    btn.classList.remove('is-pressed');
+    if (state.navDirs.size === 0 && state.keys.size === 0) scheduleSharpen();
+  };
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    btn.setPointerCapture?.(e.pointerId);
+    camTween = null;
+    if (hintBarEl) hintBarEl.style.opacity = '0';
+    state.navDirs.add(dir);
+    btn.classList.add('is-pressed');
+    setRenderDpi(INTERACTIVE_DPI);
+    // Crisp immediate nudge so short taps feel responsive too
+    applyCameraMove(new Set([dir]), 0.045);
+    scheduleRender(false);
+  });
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('lostpointercapture', release);
 });
 
 // Cached Static 2D Floor-Plan Minimap (drawn ONCE offscreen; live loop only blits + radar cone!)
@@ -553,21 +678,9 @@ function renderTick() {
     }
     needsRender = true;
   } else {
-    if (state.keys.size > 0) {
-      const speed = 2.6 * dt;
-      camera.getWorldDirection(forward);
-      forward.y = 0;
-      forward.normalize();
-      right.crossVectors(forward, camera.up).normalize();
-      const move = new THREE.Vector3();
-      if (state.keys.has('w') || state.keys.has('arrowup')) move.add(forward);
-      if (state.keys.has('s') || state.keys.has('arrowdown')) move.sub(forward);
-      if (state.keys.has('d') || state.keys.has('arrowright')) move.add(right);
-      if (state.keys.has('a') || state.keys.has('arrowleft')) move.sub(right);
-      if (move.lengthSq() > 0) {
-        move.normalize().multiplyScalar(speed);
-        camera.position.add(move);
-        controls.target.add(move);
+    const activeDirs = getActiveMoveDirs();
+    if (activeDirs.size > 0) {
+      if (applyCameraMove(activeDirs, dt)) {
         needsRender = true;
       }
       keepRunning = true;
@@ -745,6 +858,11 @@ window.__FLAT_19A__ = {
   setLighting,
   renderPhoto,
   renderVideoFrame,
+  setNavPadOpen,
+  getCameraPose: () => ({
+    pos: [camera.position.x + cx, camera.position.y, camera.position.z + cz],
+    target: [controls.target.x + cx, controls.target.y, controls.target.z + cz],
+  }),
   getStats: () => ({
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,

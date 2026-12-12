@@ -222,6 +222,141 @@ const html = `<!DOCTYPE html>
     }
     .hint-mobile { display: none; }
 
+    /* On-Screen 6-Axis Move Pad (Forward / Back / Left / Right / Ascend / Descend) */
+    .nav-pad {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: 196px;
+      z-index: 11;
+      padding: 8px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      touch-action: none;
+      -webkit-touch-callout: none;
+    }
+    .nav-pad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .nav-pad-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(203, 213, 225, 0.82);
+    }
+    .nav-collapse-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .nav-pad-body {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-pad.is-collapsed .nav-pad-body {
+      display: none;
+    }
+    .nav-pad.is-collapsed {
+      padding: 6px 9px;
+    }
+    .nav-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(3, 34px);
+      gap: 4px;
+      align-items: center;
+      justify-items: center;
+    }
+    .nav-center-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.85);
+    }
+    .nav-divider {
+      width: 1px;
+      height: 92px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .nav-elev {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.09);
+      color: #f8fafc;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 0;
+      width: 36px;
+      height: 34px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: background 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+    }
+    .nav-btn-vert {
+      width: 48px;
+      height: 48px;
+      gap: 2px;
+    }
+    .nav-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+      pointer-events: none;
+    }
+    .nav-btn span {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: rgba(226, 232, 240, 0.86);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    .nav-btn.is-pressed,
+    .nav-btn:active {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      color: #ffffff;
+      transform: scale(0.94);
+      box-shadow: 0 0 12px rgba(14, 165, 233, 0.48);
+    }
+    .nav-btn.is-pressed span {
+      color: #ffffff;
+    }
+
     /* Mobile Phone Responsive Layout (iPhone / Android) */
     @media (max-width: 720px) {
       .glass-card {
@@ -233,10 +368,29 @@ const html = `<!DOCTYPE html>
       .hint-desktop { display: none; }
       .hint-mobile { display: inline; }
       .hint-bar {
-        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 56px);
-        left: 50%;
-        transform: translateX(-50%);
-        white-space: nowrap;
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+        left: 10px;
+        transform: none;
+        max-width: calc(100% - 210px);
+        white-space: normal;
+        line-height: 1.3;
+      }
+      .nav-pad {
+        bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px);
+        right: max(10px, env(safe-area-inset-right));
+        padding: 7px 8px 8px;
+      }
+      .nav-dpad {
+        grid-template-columns: repeat(3, 38px);
+        grid-template-rows: repeat(3, 36px);
+      }
+      .nav-btn {
+        width: 38px;
+        height: 36px;
+      }
+      .nav-btn-vert {
+        width: 48px;
+        height: 50px;
       }
       .hud-top {
         flex-direction: column;
@@ -304,6 +458,7 @@ const html = `<!DOCTYPE html>
       <div class="glass-card toolbar-row" role="group" aria-label="Architecture and interior toggles">
         <a href="./video.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;border-color:rgba(232,206,164,0.45);color:#f4dec0;">▶ Video Tour</a>
         <a href="./gallery.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">20 Photos</a>
+        <button id="btn-nav-pad" class="pill-btn is-active" type="button">Move Pad</button>
         <button id="btn-walls" class="pill-btn is-active" type="button">Walls: Auto</button>
         <button id="btn-furniture" class="pill-btn is-active" type="button">Muji 無印風</button>
         <button id="btn-ceiling" class="pill-btn" type="button">Ceiling</button>
@@ -319,9 +474,53 @@ const html = `<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- On-Screen 6-Axis View Movement Pad -->
+  <div id="nav-pad" class="glass-card nav-pad" role="group" aria-label="Move camera view controls">
+    <div class="nav-pad-head">
+      <span class="nav-pad-title">Move View</span>
+      <button id="btn-nav-collapse" class="nav-collapse-btn" type="button" aria-label="Collapse move controls" title="Collapse / Expand">−</button>
+    </div>
+    <div class="nav-pad-body">
+      <div class="nav-dpad">
+        <div></div>
+        <button class="nav-btn" data-move="forward" type="button" aria-label="Move Forward" title="Move Forward (W / ↑)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+        <div></div>
+
+        <button class="nav-btn" data-move="left" type="button" aria-label="Move Left" title="Move Left (A / ←)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="nav-center-dot" aria-hidden="true"></div>
+        <button class="nav-btn" data-move="right" type="button" aria-label="Move Right" title="Move Right (D / →)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+        </button>
+
+        <div></div>
+        <button class="nav-btn" data-move="backward" type="button" aria-label="Move Backward" title="Move Backward (S / ↓)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+        </button>
+        <div></div>
+      </div>
+
+      <div class="nav-divider" aria-hidden="true"></div>
+
+      <div class="nav-elev">
+        <button class="nav-btn nav-btn-vert" data-move="up" type="button" aria-label="Ascend" title="Ascend (E / PgUp)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/><path d="M18 9l-6-6-6 6"/></svg>
+          <span>Ascend</span>
+        </button>
+        <button class="nav-btn nav-btn-vert" data-move="down" type="button" aria-label="Descend" title="Descend (Q / PgDn)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/><path d="M6 15l6 6 6-6"/></svg>
+          <span>Descend</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="hint-bar" class="hint-bar">
-    <span class="hint-desktop">Drag to Orbit · Scroll to Zoom · Right-drag to Pan · WASD to Walk</span>
-    <span class="hint-mobile">1 finger Orbit · Pinch Zoom · 2 fingers Pan</span>
+    <span class="hint-desktop">Drag to Orbit · Scroll to Zoom · WASD / Q-E or Move Pad to Fly</span>
+    <span class="hint-mobile">1 finger Orbit · Pinch Zoom</span>
   </div>
 
   <!-- Bottom Camera Presets & Minimap -->
