@@ -50,8 +50,8 @@ export const SHOTS = [
     file: '05_entrance_foyer.jpg',
     room: 'Foyer & Dining',
     title: 'Entrance Foyer Welcome',
-    caption: 'Stepping in from the main door: woven welcome mat, oak coat peg rail, round mirror, and immediate access to the shoe stool & cabinet.',
-    pos: [0.45, 1.48, 0.85], target: [3.4, 1.25, 0.65], fov: 62,
+    caption: 'Stepping inside the main door: oak coat peg rail, round mirror, shoe stool, custom Muji cabinet, and open sightline to the South balcony.',
+    pos: [0.95, 1.46, 0.98], target: [4.2, 1.20, 1.30], fov: 64,
     ceiling: true, doors: true, dims: false, furnitureOn: true, lighting: 'morning',
   },
   {
@@ -187,7 +187,7 @@ export const SHOTS = [
     title: '19/F Exterior South-West Facade',
     caption: 'Architectural exterior showcasing the South balcony balustrade, twin A/C louver platforms, panoramic bedroom windows & 19/F MAF fin.',
     pos: [13.6, 3.8, 7.8], target: [5.8, 1.35, 3.7], fov: 42,
-    ceiling: true, doors: true, dims: false, furnitureOn: true, lighting: 'golden',
+    ceiling: true, doors: true, dims: false, furnitureOn: true, wallMode: 'full', lighting: 'golden',
   },
 ];
 
@@ -270,6 +270,13 @@ async function run() {
       if (chk?.result?.value === true) break;
       await new Promise((r) => setTimeout(r, 250));
     }
+
+    // Print WebGL performance stats (draw calls, triangles, geometries)
+    const statsRes = await cdp('Runtime.evaluate', {
+      expression: 'JSON.stringify(window.__FLAT_19A__.getStats())',
+      returnByValue: true,
+    });
+    console.log('WebGL Stats (Dollhouse Auto-Cutaway):', statsRes?.result?.value);
 
     // Capture all 20 high-resolution photos cleanly
     for (const shot of SHOTS) {

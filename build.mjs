@@ -77,12 +77,17 @@ const html = `<!DOCTYPE html>
     }
     .glass-card {
       pointer-events: auto;
-      background: rgba(15, 20, 28, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(15, 20, 28, 0.84);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 14px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+    }
+    body.is-dragging .glass-card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(15, 20, 28, 0.92);
     }
     .title-card {
       padding: 10px 14px;
@@ -219,6 +224,11 @@ const html = `<!DOCTYPE html>
 
     /* Mobile Phone Responsive Layout (iPhone / Android) */
     @media (max-width: 720px) {
+      .glass-card {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(15, 20, 28, 0.90);
+      }
       .minimap-card { display: none; }
       .hint-desktop { display: none; }
       .hint-mobile { display: inline; }
@@ -293,6 +303,7 @@ const html = `<!DOCTYPE html>
     <div id="controls-right" class="controls-right">
       <div class="glass-card toolbar-row" role="group" aria-label="Architecture and interior toggles">
         <a href="./gallery.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">20 Photos</a>
+        <button id="btn-walls" class="pill-btn is-active" type="button">Walls: Auto</button>
         <button id="btn-furniture" class="pill-btn is-active" type="button">Muji 無印風</button>
         <button id="btn-ceiling" class="pill-btn" type="button">Ceiling</button>
         <button id="btn-doors" class="pill-btn is-active" type="button">Doors Open</button>
