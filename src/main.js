@@ -538,18 +538,55 @@ function renderTick() {
   }
 }
 
+// Clean synchronous studio photograph renderer (no HUD, exact shadows & framing)
+function renderPhoto({
+  pos,
+  target,
+  fov = 56,
+  ceiling = true,
+  doors = true,
+  dims = false,
+  furnitureOn = true,
+  lighting = 'noon',
+  quality = 0.92,
+}) {
+  camTween = null;
+  setCeiling(ceiling);
+  setFurniture(furnitureOn);
+  setDims(dims);
+  state.doorsOpen = doors;
+  state.doorProgress = doors ? 1 : 0;
+  applyDoorTransforms(state.doorProgress);
+  env.applyPreset(lighting, fittings.indoorLights, mats.emissiveWarm);
+
+  camera.fov = fov;
+  camera.aspect = renderer.domElement.width / renderer.domElement.height;
+  camera.updateProjectionMatrix();
+  camera.position.copy(toWorld(pos[0], pos[1], pos[2]));
+  controls.target.copy(toWorld(target[0], target[1], target[2]));
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+
+  renderer.shadowMap.needsUpdate = true;
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL('image/jpeg', quality);
+}
+
 // Initial scene setup
 applyDoorTransforms(1);
 flyToPreset('dollhouse', true);
 setDoors(true);
 
-// Expose quick hook for automated inspection & future Phase-2 interior design
+// Expose quick hook for automated inspection, photography & future extensions
 window.__FLAT_19A__ = {
   flyToPreset,
   setCeiling,
   setDoors,
   setDims,
+  setFurniture,
   setLighting,
+  renderPhoto,
   FLAT_INFO,
   ROOMS,
 };

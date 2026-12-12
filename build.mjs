@@ -292,6 +292,7 @@ const html = `<!DOCTYPE html>
 
     <div id="controls-right" class="controls-right">
       <div class="glass-card toolbar-row" role="group" aria-label="Architecture and interior toggles">
+        <a href="./gallery.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">20 Photos</a>
         <button id="btn-furniture" class="pill-btn is-active" type="button">Muji 無印風</button>
         <button id="btn-ceiling" class="pill-btn" type="button">Ceiling</button>
         <button id="btn-doors" class="pill-btn is-active" type="button">Doors Open</button>
