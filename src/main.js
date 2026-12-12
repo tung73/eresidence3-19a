@@ -23,14 +23,19 @@ const roomInfoEl = document.getElementById('room-info');
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.08, 120);
 
+const urlParams = new URLSearchParams(window.location.search);
+const USE_AA = urlParams.get('aa') !== '0';
+const VIDEO_SCALE = Number(urlParams.get('vscale')) || 1;
+const SHADOW_MODE = urlParams.get('shadow') || 'pcf';
+
 const HIGH_DPI = Math.min(window.devicePixelRatio || 1, 1.75);
 const INTERACTIVE_DPI = Math.min(window.devicePixelRatio || 1, 1.0);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: USE_AA, powerPreference: 'high-performance' });
 renderer.setPixelRatio(HIGH_DPI);
 renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = SHADOW_MODE === 'basic' ? THREE.BasicShadowMap : THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -652,6 +657,78 @@ function renderPhoto({
   return renderer.domElement.toDataURL('image/jpeg', quality);
 }
 
+// Fast sequential video-frame renderer (caches shadow maps when lighting/doors/walls are unchanged)
+let lastVideoState = null;
+function renderVideoFrame({
+  pos,
+  target,
+  fov = 56,
+  ceiling = true,
+  doorProgress = 1,
+  dims = false,
+  furnitureOn = true,
+  wallMode = 'full',
+  lighting = 'noon',
+  forceShadow = false,
+}) {
+  camTween = null;
+  setRenderDpi(VIDEO_SCALE);
+
+  const dp = Math.round(doorProgress * 100) / 100;
+  let needShadow = forceShadow || !lastVideoState;
+
+  if (!lastVideoState || lastVideoState.ceiling !== ceiling) {
+    state.ceilingOn = ceiling;
+    arch.ceilingGroup.visible = ceiling;
+    needShadow = true;
+  }
+  if (!lastVideoState || lastVideoState.furnitureOn !== furnitureOn) {
+    state.furnitureOn = furnitureOn;
+    furniture.visible = furnitureOn;
+    needShadow = true;
+  }
+  if (!lastVideoState || lastVideoState.dims !== dims) {
+    state.dimsOn = dims;
+    arch.overlayGroup.visible = dims;
+  }
+  if (!lastVideoState || Math.abs(lastVideoState.dp - dp) >= 0.01) {
+    state.doorProgress = dp;
+    state.doorsOpen = dp > 0.5;
+    applyDoorTransforms(dp);
+    needShadow = true;
+  }
+  if (!lastVideoState || lastVideoState.lighting !== lighting) {
+    state.lighting = lighting;
+    env.applyPreset(lighting, fittings.indoorLights, mats.emissiveWarm);
+    needShadow = true;
+  }
+  state.wallMode = wallMode;
+
+  camera.fov = fov;
+  camera.aspect = renderer.domElement.width / renderer.domElement.height;
+  camera.updateProjectionMatrix();
+  camera.position.copy(toWorld(pos[0], pos[1], pos[2]));
+  controls.target.copy(toWorld(target[0], target[1], target[2]));
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+
+  camLocal.set(pos[0], pos[1], pos[2]);
+  tgtLocal.set(target[0], target[1], target[2]);
+  const wallsChanged = arch.updateWallCutaway(wallMode, camLocal, tgtLocal, ceiling, furnitureOn);
+  if (wallsChanged || (lastVideoState && lastVideoState.wallMode !== wallMode)) {
+    needShadow = true;
+  }
+
+  lastVideoState = { ceiling, furnitureOn, dims, dp, lighting, wallMode };
+
+  if (needShadow) {
+    renderer.shadowMap.needsUpdate = true;
+  }
+  renderer.render(scene, camera);
+  return renderer.domElement;
+}
+
 // Initial scene setup
 applyDoorTransforms(1);
 setWallMode('auto');
@@ -667,6 +744,7 @@ window.__FLAT_19A__ = {
   setWallMode,
   setLighting,
   renderPhoto,
+  renderVideoFrame,
   getStats: () => ({
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
