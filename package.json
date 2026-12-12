@@ -1,0 +1,13 @@
+{
+  "name": "eresidence3-19a",
+  "version": "1.0.0",
+  "description": "Realistic 3D architectural model and future interior design project for eResidence Tower 3, Flat 19A (Hung Hom, Hong Kong)",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.174.0"
+  }
+}
