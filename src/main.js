@@ -102,19 +102,19 @@ const CAMERA_PRESETS = {
   },
   muji_cabinet: {
     label: 'Muji Cabinet',
-    pos: toWorld(4.22, 1.32, 0.34),
-    target: toWorld(2.96, 1.08, 2.65),
+    pos: toWorld(4.32, 1.32, 2.58),
+    target: toWorld(3.12, 1.08, 0.36),
     ceiling: true,
     fov: 64,
-    info: 'Custom Muji Cabinet (IMG_0190): 1900 × 380 × 2620 mm · Black-frame glass display, oak C-niche, shoe bay & stool',
+    info: 'Custom Muji Cabinet (IMG_0190) by Foyer: 1900 × 380 × 2620 mm · Black-frame glass display, oak C-niche, shoe bay & stool',
   },
   living_dining: {
     label: 'Living & Dining',
-    pos: toWorld(2.35, 1.48, 1.52),
+    pos: toWorld(2.35, 1.48, 1.48),
     target: toWorld(6.9, 1.15, 1.50),
     ceiling: true,
     fov: 56,
-    info: 'Living & Dining: Oak TV console, 3-seat oatmeal sofa, jute rug, oak dining set & South balcony curtains',
+    info: 'Living & Dining: Oatmeal sofa + Muji cabinet along top wall · Dining set + slatted oak TV wall opposite',
   },
   balcony: {
     label: 'Balcony',
@@ -215,8 +215,8 @@ function computeResponsivePose(presetKey) {
     } else {
       // Interior rooms on portrait phones: wider FOV so side walls/cabinet stool stay in frame
       if (presetKey === 'muji_cabinet') {
-        target.x += 0.12;
-        pos.z -= 0.14;
+        target.x -= 0.08;
+        pos.z += 0.14;
       }
       fov = Math.min(78, p.fov + Math.round((1.0 - aspect) * 28));
     }

@@ -232,75 +232,79 @@ function addMujiChair(parent, cx, cz, rotY, mats, scale = 1.0) {
 
 // ============================================================================
 // 1. EXACT CUSTOM MUJI CABINET FROM UPLOADED PHOTO (reference/cabinet-ref.jpeg)
+//    Placed along TOP wall (W_TOP, Z = 202..582, facing +Z) right beside the Foyer!
 // ============================================================================
 function buildReferenceCabinet(parent, mats) {
   const g = new THREE.Group();
   g.name = 'CustomMujiCabinet_IMG0190';
 
-  // Flush against W_BATH_TOP (Z = 2800), facing -Z into Dining Room,
-  // right next to the Corridor opening at X = 4175 (viewer's left when facing +Z!).
-  // Total cabinet width: 1900 mm (X = 1965..3865), depth: 380 mm (Z = 2420..2800), height: 2620 mm
-  const xRight = mm(1965); // Viewer's RIGHT (against Kitchen wall corner) -> Tall full-height column
-  const xSplit = mm(2455); // Boundary between 490mm tall column & 1410mm 3-bay section
-  const xLeft = mm(3865);  // Viewer's LEFT (toward Corridor)
-  const zBack = mm(2798);
-  const zFront = mm(2420);
+  // Flush against W_TOP (Z = 202), facing +Z into Dining Room,
+  // right beside the Entrance Foyer (X = 1950):
+  //   - Viewer facing -Z toward cabinet sees:
+  //       LEFT  (-X): Wooden shoe stool (X = 2010..2260) + 3-bay main section (X = 2295..3705)
+  //       RIGHT (+X): Full-height tall cream storage column (X = 3705..4195)
+  // Total cabinet width: 1900 mm (X = 2295..4195), depth: 380 mm (Z = 202..582), height: 2620 mm
+  const xLeft = mm(2295);  // Viewer's LEFT (toward Entrance Foyer)
+  const xSplit = mm(3705); // Boundary between 1410mm 3-bay section & 490mm tall column
+  const xRight = mm(4195); // Viewer's RIGHT (toward Living Sofa)
+  const zBack = mm(202);
+  const zFront = mm(582);
   const hTotal = mm(2620);
   const frameT = 0.034; // Natural warm oak outer surround thickness
 
   // --- Outer Natural Oak Surround Frame (left, right, top) ---
-  addBox(g, xRight, xRight + frameT, 0, hTotal, zFront, zBack, mats.mujiOak);
-  addBox(g, xLeft - frameT, xLeft, 0, hTotal, zFront, zBack, mats.mujiOak);
-  addBox(g, xRight, xLeft, hTotal - frameT, hTotal, zFront, zBack, mats.mujiOak);
-  // Internal divider wall between tall column & 3-bay section
-  addBox(g, xSplit - 0.012, xSplit + 0.012, 0, hTotal - frameT, zFront + 0.012, zBack, mats.mujiOak);
+  addBox(g, xLeft, xLeft + frameT, 0, hTotal, zBack, zFront, mats.mujiOak);
+  addBox(g, xRight - frameT, xRight, 0, hTotal, zBack, zFront, mats.mujiOak);
+  addBox(g, xLeft, xRight, hTotal - frameT, hTotal, zBack, zFront, mats.mujiOak);
+  // Internal divider wall between 3-bay section & tall column
+  addBox(g, xSplit - 0.012, xSplit + 0.012, 0, hTotal - frameT, zBack, zFront - 0.012, mats.mujiOak);
 
-  // --- RIGHT COLUMN (Viewer's right: X = 1965..2455): Full-height Cream Storage Door + Upper Cupboard ---
-  const rx0 = xRight + frameT + 0.003;
-  const rx1 = xSplit - 0.014;
+  // --- RIGHT COLUMN (Viewer's right: X = 3705..4195): Full-height Cream Storage Door + Upper Cupboard ---
+  const rx0 = xSplit + 0.014;
+  const rx1 = xRight - frameT - 0.003;
   // Oak base plinth
-  addBox(g, rx0, rx1, 0, 0.055, zFront + 0.018, zBack, mats.mujiOak);
+  addBox(g, rx0, rx1, 0, 0.055, zBack, zFront - 0.018, mats.mujiOak);
   // Carcass body
-  addBox(g, rx0, rx1, 0.055, hTotal - frameT, zFront + 0.024, zBack, mats.mujiCream);
+  addBox(g, rx0, rx1, 0.055, hTotal - frameT, zBack, zFront - 0.024, mats.mujiCream);
   // Lower tall matte cream door (Y = 0.055..1.98)
-  addBox(g, rx0, rx1, 0.055, 1.976, zFront, zFront + 0.022, mats.mujiCream);
+  addBox(g, rx0, rx1, 0.055, 1.976, zFront - 0.022, zFront, mats.mujiCream);
   // Upper matte cream door (Y = 1.984..2.584)
-  addBox(g, rx0, rx1, 1.984, hTotal - frameT - 0.004, zFront, zFront + 0.022, mats.mujiCream);
+  addBox(g, rx0, rx1, 1.984, hTotal - frameT - 0.004, zFront - 0.022, zFront, mats.mujiCream);
   // Long vertical natural oak wooden handle on the inner left edge of the tall door (matches IMG_0190!)
-  addBox(g, rx1 - 0.045, rx1 - 0.022, 0.86, 1.18, zFront - 0.022, zFront, mats.mujiOak);
+  addBox(g, rx0 + 0.022, rx0 + 0.045, 0.86, 1.18, zFront, zFront + 0.022, mats.mujiOak);
 
-  // --- LEFT 3-BAY MAIN SECTION (Viewer's left: X = 2455..3865) ---
-  const bx0 = xSplit + 0.014;
-  const bx1 = xLeft - frameT - 0.003;
+  // --- LEFT 3-BAY MAIN SECTION (Viewer's left: X = 2295..3705) ---
+  const bx0 = xLeft + frameT + 0.003;
+  const bx1 = xSplit - 0.014;
   const bayW = (bx1 - bx0) / 3;
 
   // Tier 1: Bottom Open Shoe Kick-Space (Y = 0..0.205) with neatly lined shoes & Muji slippers!
-  addBox(g, bx0, bx1, 0, 0.205, zBack - 0.02, zBack, mats.mujiOakDark, { cast: false });
+  addBox(g, bx0, bx1, 0, 0.205, zBack, zBack + 0.02, mats.mujiOakDark, { cast: false });
   const shoePairs = [
-    { x: bx1 - 0.16, mat: mats.shoeLeather, kind: 'sneaker' },
-    { x: bx1 - 0.46, mat: mats.ceramicWhite, kind: 'sneaker' },
-    { x: bx1 - 0.78, mat: mats.linenCream, kind: 'slipper' },
-    { x: bx1 - 1.08, mat: mats.linenWarmGray, kind: 'slipper' },
+    { x: bx0 + 0.16, mat: mats.shoeLeather, kind: 'sneaker' },
+    { x: bx0 + 0.46, mat: mats.ceramicWhite, kind: 'sneaker' },
+    { x: bx0 + 0.78, mat: mats.linenCream, kind: 'slipper' },
+    { x: bx0 + 1.08, mat: mats.linenWarmGray, kind: 'slipper' },
   ];
   for (const sp of shoePairs) {
     for (const dx of [-0.048, 0.048]) {
       const shH = sp.kind === 'sneaker' ? 0.068 : 0.032;
-      addBox(g, sp.x + dx - 0.036, sp.x + dx + 0.036, 0.004, shH, zFront + 0.04, zFront + 0.26, sp.mat);
+      addBox(g, sp.x + dx - 0.036, sp.x + dx + 0.036, 0.004, shH, zFront - 0.26, zFront - 0.04, sp.mat);
       if (sp.kind === 'sneaker') {
-        addBox(g, sp.x + dx - 0.037, sp.x + dx + 0.037, 0.002, 0.018, zFront + 0.036, zFront + 0.264, mats.ceramicWhite, { cast: false });
+        addBox(g, sp.x + dx - 0.037, sp.x + dx + 0.037, 0.002, 0.018, zFront - 0.264, zFront - 0.036, mats.ceramicWhite, { cast: false });
       }
     }
   }
 
   // Tier 2: 3 Lower Matte Cream Shoe Cabinet Doors (Y = 0.205..0.78) with vertical oak bar handles
-  addBox(g, bx0, bx1, 0.205, 0.78, zFront + 0.024, zBack, mats.mujiCream);
+  addBox(g, bx0, bx1, 0.205, 0.78, zBack, zFront - 0.024, mats.mujiCream);
   for (let i = 0; i < 3; i++) {
     const dx0 = bx0 + i * bayW + 0.003;
     const dx1 = bx0 + (i + 1) * bayW - 0.003;
-    addBox(g, dx0, dx1, 0.208, 0.776, zFront, zFront + 0.022, mats.mujiCream);
-    // Vertical oak pull handles (matching the left pair + single right pair in IMG_0190!)
-    const handleX = i === 1 ? dx1 - 0.042 : i === 2 ? dx0 + 0.024 : dx1 - 0.042;
-    addBox(g, handleX, handleX + 0.02, 0.56, 0.73, zFront - 0.02, zFront, mats.mujiOak);
+    addBox(g, dx0, dx1, 0.208, 0.776, zFront - 0.022, zFront, mats.mujiCream);
+    // Vertical oak pull handles (matching left double pair + right single door in IMG_0190!)
+    const handleX = i === 0 ? dx1 - 0.042 : i === 1 ? dx0 + 0.022 : dx0 + 0.022;
+    addBox(g, handleX, handleX + 0.02, 0.56, 0.73, zFront, zFront + 0.02, mats.mujiOak);
   }
 
   // Tier 3: 2 Wide Natural Oak Drawers (Y = 0.78..0.955) with horizontal oak bar pulls
@@ -308,52 +312,49 @@ function buildReferenceCabinet(parent, mats) {
   for (let i = 0; i < 2; i++) {
     const dx0 = bx0 + i * drW + 0.003;
     const dx1 = bx0 + (i + 1) * drW - 0.003;
-    addBox(g, dx0, dx1, 0.784, 0.952, zFront, zFront + 0.024, mats.mujiOak);
+    addBox(g, dx0, dx1, 0.784, 0.952, zFront - 0.024, zFront, mats.mujiOak);
     const midX = (dx0 + dx1) * 0.5;
-    addBox(g, midX - 0.065, midX + 0.065, 0.858, 0.878, zFront - 0.02, zFront, mats.mujiOakDark);
+    addBox(g, midX - 0.065, midX + 0.065, 0.858, 0.878, zFront, zFront + 0.02, mats.mujiOakDark);
   }
   // Oak top counter slab for C-niche
-  addBox(g, bx0, bx1, 0.955, 0.985, zFront, zBack, mats.mujiOak);
+  addBox(g, bx0, bx1, 0.955, 0.985, zBack, zFront, mats.mujiOak);
 
   // Tier 4: Open Warm Oak C-Niche (Y = 0.985..1.47) with tray, keys, plants & warm LED strip!
-  addBox(g, bx0, bx1, 0.985, 1.47, zBack - 0.022, zBack, mats.mujiOak); // warm oak back panel
-  addBox(g, bx0, bx0 + 0.022, 0.985, 1.47, zFront, zBack, mats.mujiOak);
-  addBox(g, bx1 - 0.022, bx1, 0.985, 1.47, zFront, zBack, mats.mujiOak);
+  addBox(g, bx0, bx1, 0.985, 1.47, zBack, zBack + 0.022, mats.mujiOak); // warm oak back panel
+  addBox(g, bx0, bx0 + 0.022, 0.985, 1.47, zBack, zFront, mats.mujiOak);
+  addBox(g, bx1 - 0.022, bx1, 0.985, 1.47, zBack, zFront, mats.mujiOak);
   // Concealed warm under-cabinet LED glow along underside of glass box
-  addBox(g, bx0 + 0.05, bx1 - 0.05, 1.458, 1.47, zBack - 0.14, zBack - 0.11, mats.emissiveWarm, { cast: false });
+  addBox(g, bx0 + 0.05, bx1 - 0.05, 1.458, 1.47, zBack + 0.11, zBack + 0.14, mats.emissiveWarm, { cast: false });
 
   // Niche Decor (matching IMG_0190: wooden catch-all tray + small plant on left, lush potted plant on right!)
-  // Viewer's left (+X side): wooden valet tray + tiny plant
-  addBox(g, bx1 - 0.44, bx1 - 0.12, 0.986, 1.006, zFront + 0.07, zFront + 0.23, mats.mujiOakDark);
-  addSmallPlant(g, bx1 - 0.16, 0.986, zFront + 0.17, mats, 0.82, mats.ceramicWhite);
-  // Viewer's right (-X side): fuller ceramic potted greenery
-  addSmallPlant(g, bx0 + 0.18, 0.986, zFront + 0.18, mats, 1.25, mats.ceramicSand);
+  addBox(g, bx0 + 0.12, bx0 + 0.44, 0.986, 1.006, zFront - 0.23, zFront - 0.07, mats.mujiOakDark);
+  addSmallPlant(g, bx0 + 0.16, 0.986, zFront - 0.17, mats, 0.82, mats.ceramicWhite);
+  addSmallPlant(g, bx1 - 0.18, 0.986, zFront - 0.18, mats, 1.25, mats.ceramicSand);
 
   // Tier 5: 3 Matte-Black-Framed Glass Display Doors (Y = 1.47..1.98) with glass shelves & glassware!
-  addBox(g, bx0, bx1, 1.47, 1.49, zFront, zBack, mats.mujiOak);
-  addBox(g, bx0, bx1, 1.49, 1.98, zBack - 0.02, zBack, mats.mujiOak); // warm oak interior backing
+  addBox(g, bx0, bx1, 1.47, 1.49, zBack, zFront, mats.mujiOak);
+  addBox(g, bx0, bx1, 1.49, 1.98, zBack, zBack + 0.02, mats.mujiOak); // warm oak interior backing
   // Interior glass middle shelf across all 3 display boxes
-  addBox(g, bx0 + 0.02, bx1 - 0.02, 1.71, 1.72, zFront + 0.04, zBack - 0.025, mats.cabinetGlass, { cast: false });
+  addBox(g, bx0 + 0.02, bx1 - 0.02, 1.71, 1.72, zBack + 0.025, zFront - 0.04, mats.cabinetGlass, { cast: false });
 
   const bf = 0.022; // crisp matte black aluminum frame width
   for (let i = 0; i < 3; i++) {
     const gx0 = bx0 + i * bayW + 0.003;
     const gx1 = bx0 + (i + 1) * bayW - 0.003;
-    // Internal oak dividers between boxes
-    if (i > 0) addBox(g, gx0 - 0.01, gx0 + 0.006, 1.49, 1.97, zFront + 0.03, zBack - 0.02, mats.mujiOak);
+    if (i > 0) addBox(g, gx0 - 0.01, gx0 + 0.006, 1.49, 1.97, zBack + 0.02, zFront - 0.03, mats.mujiOak);
 
     // Matte black aluminum door frame (top, bottom, left, right)
-    addBox(g, gx0, gx1, 1.472, 1.472 + bf, zFront - 0.004, zFront + 0.02, mats.matteBlackMetal);
-    addBox(g, gx0, gx1, 1.976 - bf, 1.976, zFront - 0.004, zFront + 0.02, mats.matteBlackMetal);
-    addBox(g, gx0, gx0 + bf, 1.472, 1.976, zFront - 0.004, zFront + 0.02, mats.matteBlackMetal);
-    addBox(g, gx1 - bf, gx1, 1.472, 1.976, zFront - 0.004, zFront + 0.02, mats.matteBlackMetal);
+    addBox(g, gx0, gx1, 1.472, 1.472 + bf, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal);
+    addBox(g, gx0, gx1, 1.976 - bf, 1.976, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal);
+    addBox(g, gx0, gx0 + bf, 1.472, 1.976, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal);
+    addBox(g, gx1 - bf, gx1, 1.472, 1.976, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal);
     // Clear display glass pane
-    addBox(g, gx0 + bf, gx1 - bf, 1.472 + bf, 1.976 - bf, zFront + 0.004, zFront + 0.012, mats.cabinetGlass, { cast: false });
+    addBox(g, gx0 + bf, gx1 - bf, 1.472 + bf, 1.976 - bf, zFront - 0.012, zFront - 0.004, mats.cabinetGlass, { cast: false });
 
-    // Curated display items inside each glass box (matching IMG_0190!)
+    // Curated display items inside each glass box (matching IMG_0190 left -> right!)
     const midX = (gx0 + gx1) * 0.5;
-    const itemZ = zFront + 0.19;
-    if (i === 2) {
+    const itemZ = zFront - 0.19;
+    if (i === 0) {
       // Viewer's leftmost glass box: tall wine glasses on both shelves!
       for (const shelfY of [1.495, 1.725]) {
         for (const dx of [-0.11, -0.02, 0.08]) {
@@ -372,8 +373,8 @@ function buildReferenceCabinet(parent, mats) {
       }
     } else {
       // Viewer's rightmost glass box: cute ceramic potted plant below + Muji cups above
-      addSmallPlant(g, midX - 0.06, 1.495, itemZ, mats, 0.85, mats.ceramicWhite);
-      addCyl(g, 0.032, 0.028, 0.072, midX + 0.10, 1.53, itemZ, mats.ceramicSand, { seg: 12, cast: false });
+      addSmallPlant(g, midX + 0.06, 1.495, itemZ, mats, 0.85, mats.ceramicWhite);
+      addCyl(g, 0.032, 0.028, 0.072, midX - 0.10, 1.53, itemZ, mats.ceramicSand, { seg: 12, cast: false });
       for (const dx of [-0.09, 0.01, 0.11]) {
         addCyl(g, 0.03, 0.026, 0.078, midX + dx, 1.762, itemZ, mats.ceramicWhite, { seg: 12, cast: false });
       }
@@ -381,41 +382,38 @@ function buildReferenceCabinet(parent, mats) {
   }
 
   // Tier 6: 3 Upper Matte Cream Storage Doors (Y = 1.984..2.584)
-  addBox(g, bx0, bx1, 1.984, hTotal - frameT - 0.004, zFront + 0.024, zBack, mats.mujiCream);
+  addBox(g, bx0, bx1, 1.984, hTotal - frameT - 0.004, zBack, zFront - 0.024, mats.mujiCream);
   for (let i = 0; i < 3; i++) {
     const ux0 = bx0 + i * bayW + 0.003;
     const ux1 = bx0 + (i + 1) * bayW - 0.003;
-    addBox(g, ux0, ux1, 1.984, hTotal - frameT - 0.004, zFront, zFront + 0.022, mats.mujiCream);
+    addBox(g, ux0, ux1, 1.984, hTotal - frameT - 0.004, zFront - 0.022, zFront, mats.mujiCream);
   }
 
-  // --- Matching Cute Wooden Shoe-Changing Stool beside the corridor edge (matches IMG_0190!) ---
-  const stX0 = mm(3895);
-  const stX1 = mm(4145);
-  const stZ0 = mm(2455);
-  const stZ1 = mm(2770);
+  // --- Matching Cute Wooden Shoe-Changing Stool beside the Foyer edge (matches IMG_0190!) ---
+  const stX0 = mm(2010);
+  const stX1 = mm(2260);
+  const stZ0 = mm(230);
+  const stZ1 = mm(545);
   const stH = 0.42;
   addBox(g, stX0, stX1, stH - 0.026, stH, stZ0, stZ1, mats.mujiOak);
-  addBox(g, stX0 + 0.025, stX1 - 0.025, 0.13, 0.148, stZ0 + 0.03, stZ1 - 0.03, mats.mujiOak); // lower shoe shelf
+  addBox(g, stX0 + 0.025, stX1 - 0.025, 0.13, 0.148, stZ0 + 0.03, stZ1 - 0.03, mats.mujiOak);
   for (const [lx, lz] of [[stX0 + 0.028, stZ0 + 0.028], [stX1 - 0.028, stZ0 + 0.028], [stX0 + 0.028, stZ1 - 0.028], [stX1 - 0.028, stZ1 - 0.028]]) {
     addBox(g, lx - 0.015, lx + 0.015, 0, stH - 0.025, lz - 0.015, lz + 0.015, mats.mujiOak);
   }
-  // Cute kid's sneaker tucked on the lower stool shelf
   addBox(g, stX0 + 0.06, stX1 - 0.06, 0.148, 0.195, stZ0 + 0.08, stZ1 - 0.08, mats.linenWarmGray);
 
   parent.add(g);
 }
 
 // ============================================================================
-// 2. ENTRANCE FOYER & DINING ROOM (MUJI FAMILY OF 3)
+// 2. ENTRANCE FOYER & DINING ROOM (DINING SWAPPED TO BATHROOM WALL W_BATH_TOP)
 // ============================================================================
 function buildFoyerAndDining(parent, mats) {
   const g = new THREE.Group();
   g.name = 'Muji_FoyerAndDining';
 
   // --- Entrance Foyer (X = 200..1950, Z = 200..1250) ---
-  // Woven welcome mat inside main door
   addBox(g, mm(420), mm(1080), 0.001, 0.008, mm(400), mm(960), mats.rugJute, { cast: false });
-  // Wall-mounted oak coat peg rail & slim floating key shelf on top foyer wall (Z = 200)
   addBox(g, mm(1080), mm(1760), 1.48, 1.54, mm(205), mm(225), mats.mujiOak, { cast: false });
   for (let i = 0; i < 5; i++) {
     const px = mm(1150 + i * 135);
@@ -424,7 +422,6 @@ function buildFoyerAndDining(parent, mats) {
     peg.position.set(px, 1.51, mm(245));
     g.add(peg);
   }
-  // Round Muji oak mirror above foyer shelf
   const mirrorRim = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.025, 28), mats.mujiOak);
   mirrorRim.rotation.x = Math.PI / 2;
   mirrorRim.position.set(mm(1420), 1.88, mm(218));
@@ -434,75 +431,75 @@ function buildFoyerAndDining(parent, mats) {
   mirrorGlass.position.set(mm(1420), 1.88, mm(220));
   g.add(mirrorGlass);
 
-  // --- Dining Set (X = 2280..3620, Z = 480..1240 — leaves 1180mm aisle to custom cabinet!) ---
+  // --- Dining Set along W_BATH_TOP (X = 2300..3600, Z = 1750..2490) ---
+  // Leaves generous walkway between Dining Chairs and Custom Muji Cabinet on W_TOP!
   const tx0 = mm(2300), tx1 = mm(3600);
-  const tz0 = mm(500), tz1 = mm(1240);
+  const tz0 = mm(1750), tz1 = mm(2490);
   const tH = 0.73;
   // Natural oak dining tabletop & apron
   addBox(g, tx0, tx1, tH - 0.032, tH, tz0, tz1, mats.mujiOak);
   addBox(g, tx0 + 0.06, tx1 - 0.06, tH - 0.085, tH - 0.032, tz0 + 0.06, tz1 - 0.06, mats.mujiOakDark);
-  // 4 tapered oak dining legs
   for (const [lx, lz] of [[tx0 + 0.07, tz0 + 0.07], [tx1 - 0.07, tz0 + 0.07], [tx0 + 0.07, tz1 - 0.07], [tx1 - 0.07, tz1 - 0.07]]) {
     addCyl(g, 0.026, 0.018, tH - 0.032, lx, (tH - 0.032) / 2, lz, mats.mujiOak, { seg: 12 });
   }
   // Tabletop Muji ceramic teapot, cups & oak fruit tray
-  addBox(g, mm(2810), mm(3130), tH, tH + 0.015, mm(760), mm(960), mats.mujiOakDark, { cast: false });
-  addCyl(g, 0.055, 0.065, 0.095, mm(2920), tH + 0.06, mm(860), mats.ceramicSand, { seg: 14 });
-  addCyl(g, 0.028, 0.024, 0.055, mm(3050), tH + 0.04, mm(830), mats.ceramicWhite, { seg: 12, cast: false });
-  addCyl(g, 0.028, 0.024, 0.055, mm(3050), tH + 0.04, mm(900), mats.ceramicWhite, { seg: 12, cast: false });
+  addBox(g, mm(2810), mm(3130), tH, tH + 0.015, mm(2020), mm(2220), mats.mujiOakDark, { cast: false });
+  addCyl(g, 0.055, 0.065, 0.095, mm(2920), tH + 0.06, mm(2120), mats.ceramicSand, { seg: 14 });
+  addCyl(g, 0.028, 0.024, 0.055, mm(3050), tH + 0.04, mm(2090), mats.ceramicWhite, { seg: 12, cast: false });
+  addCyl(g, 0.028, 0.024, 0.055, mm(3050), tH + 0.04, mm(2160), mats.ceramicWhite, { seg: 12, cast: false });
 
-  // Space-saving Muji Oak Dining Bench along top wall (Z = 240..540) — ideal for family & 7yo kid!
-  addBox(g, mm(2400), mm(3500), 0.41, 0.445, mm(250), mm(540), mats.mujiOak);
-  addBox(g, mm(2420), mm(3480), 0.445, 0.47, mm(265), mm(525), mats.linenOatmeal);
+  // Space-saving Muji Oak Dining Bench tucked along W_BATH_TOP (Z = 2460..2750)
+  addBox(g, mm(2400), mm(3500), 0.41, 0.445, mm(2460), mm(2750), mats.mujiOak);
+  addBox(g, mm(2420), mm(3480), 0.445, 0.47, mm(2475), mm(2735), mats.linenOatmeal);
   for (const lx of [mm(2470), mm(3430)]) {
-    addBox(g, lx - 0.02, lx + 0.02, 0, 0.41, mm(285), mm(320), mats.mujiOak);
-    addBox(g, lx - 0.02, lx + 0.02, 0, 0.41, mm(470), mm(505), mats.mujiOak);
+    addBox(g, lx - 0.02, lx + 0.02, 0, 0.41, mm(2495), mm(2530), mats.mujiOak);
+    addBox(g, lx - 0.02, lx + 0.02, 0, 0.41, mm(2680), mm(2715), mats.mujiOak);
   }
-  // 2 Muji Oak Dining Chairs on front side of table (facing -Z toward wall)
-  addMujiChair(g, mm(2680), mm(1420), 0, mats);
-  addMujiChair(g, mm(3240), mm(1420), 0, mats);
+  // 2 Muji Oak Dining Chairs on front side of table (facing +Z toward W_BATH_TOP)
+  addMujiChair(g, mm(2680), mm(1560), Math.PI, mats);
+  addMujiChair(g, mm(3240), mm(1560), Math.PI, mats);
 
-  // Minimalist Muji Oak & Linen Hanging Pendant Lamp over dining table
-  addCyl(g, 0.005, 0.005, 0.78, mm(2950), 2.46, mm(870), mats.aluminumFrame, { seg: 8, cast: false });
-  addCyl(g, 0.12, 0.21, 0.18, mm(2950), 2.02, mm(870), mats.lampShade, { seg: 24, cast: false });
-  addCyl(g, 0.045, 0.045, 0.04, mm(2950), 2.13, mm(870), mats.mujiOak, { seg: 14, cast: false });
+  // Minimalist Muji Oak & Linen Hanging Pendant Lamp centered over dining table
+  addCyl(g, 0.005, 0.005, 0.78, mm(2950), 2.46, mm(2120), mats.aluminumFrame, { seg: 8, cast: false });
+  addCyl(g, 0.12, 0.21, 0.18, mm(2950), 2.02, mm(2120), mats.lampShade, { seg: 24, cast: false });
+  addCyl(g, 0.045, 0.045, 0.04, mm(2950), 2.13, mm(2120), mats.mujiOak, { seg: 14, cast: false });
 
-  // Framed Muji wabi-sabi art pair on dining top wall
-  addFramedArt(g, mm(2660), 1.56, mm(206), 0.46, 0.58, 'z+', 'arch', mats);
-  addFramedArt(g, mm(3260), 1.56, mm(206), 0.46, 0.58, 'z+', 'botanical', mats);
+  // Framed Muji wabi-sabi art pair on dining wall (W_BATH_TOP facing -Z)
+  addFramedArt(g, mm(2660), 1.56, mm(2794), 0.46, 0.58, 'z-', 'arch', mats);
+  addFramedArt(g, mm(3260), 1.56, mm(2794), 0.46, 0.58, 'z-', 'botanical', mats);
 
   parent.add(g);
 }
 
 // ============================================================================
-// 3. LIVING ROOM & BALCONY (MUJI WARM OASIS)
+// 3. LIVING ROOM & BALCONY (SOFA ON TOP WALL W_TOP · TV ON BOTTOM WALL W_BR1_TOP)
 // ============================================================================
 function buildLivingAndBalcony(parent, mats) {
   const g = new THREE.Group();
   g.name = 'Muji_LivingAndBalcony';
 
   // --- Handwoven Jute/Cotton Area Rug ---
-  addBox(g, mm(4980), mm(7080), 0.001, 0.009, mm(740), mm(2280), mats.rugJute, { cast: false });
+  addBox(g, mm(5020), mm(7080), 0.001, 0.009, mm(720), mm(2280), mats.rugJute, { cast: false });
 
-  // --- Muji 3-Seater Oatmeal Linen Sofa (against W_BR1_TOP, Z = 1950..2785, X = 5140..7080) ---
+  // --- Muji 3-Seater Oatmeal Linen Sofa (SWAPPED to W_TOP: X = 5140..7080, Z = 215..1050, facing +Z!) ---
   const sx0 = mm(5140), sx1 = mm(7080);
-  const sz0 = mm(1950), sz1 = mm(2785);
+  const sz0 = mm(215), sz1 = mm(1050);
   // Natural oak sofa base & 4 tapered legs
-  addBox(g, sx0 + 0.02, sx1 - 0.02, 0.14, 0.21, sz0 + 0.03, sz1 - 0.02, mats.mujiOak);
+  addBox(g, sx0 + 0.02, sx1 - 0.02, 0.14, 0.21, sz0 + 0.02, sz1 - 0.03, mats.mujiOak);
   for (const [lx, lz] of [[sx0 + 0.08, sz0 + 0.08], [sx1 - 0.08, sz0 + 0.08], [sx0 + 0.08, sz1 - 0.08], [sx1 - 0.08, sz1 - 0.08]]) {
     addCyl(g, 0.024, 0.016, 0.14, lx, 0.07, lz, mats.mujiOak, { seg: 10 });
   }
-  // Armrests & back frame
-  addBox(g, sx0, sx0 + 0.13, 0.21, 0.62, sz0 + 0.04, sz1, mats.linenOatmeal);
-  addBox(g, sx1 - 0.13, sx1, 0.21, 0.62, sz0 + 0.04, sz1, mats.linenOatmeal);
-  addBox(g, sx0 + 0.13, sx1 - 0.13, 0.21, 0.78, sz1 - 0.18, sz1, mats.linenOatmeal);
-  // 3 plush seat cushions & 3 back cushions
+  // Armrests & back frame against W_TOP (Z = 215)
+  addBox(g, sx0, sx0 + 0.13, 0.21, 0.62, sz0, sz1 - 0.04, mats.linenOatmeal);
+  addBox(g, sx1 - 0.13, sx1, 0.21, 0.62, sz0, sz1 - 0.04, mats.linenOatmeal);
+  addBox(g, sx0 + 0.13, sx1 - 0.13, 0.21, 0.78, sz0, sz0 + 0.18, mats.linenOatmeal);
+  // 3 plush seat cushions & 3 back cushions facing +Z
   const seatW = (sx1 - sx0 - 0.26) / 3;
   for (let i = 0; i < 3; i++) {
     const cx0 = sx0 + 0.13 + i * seatW + 0.006;
     const cx1 = sx0 + 0.13 + (i + 1) * seatW - 0.006;
-    addBox(g, cx0, cx1, 0.21, 0.42, sz0, sz1 - 0.18, mats.linenOatmeal);
-    addBox(g, cx0 + 0.01, cx1 - 0.01, 0.42, 0.80, sz1 - 0.34, sz1 - 0.17, mats.linenOatmeal);
+    addBox(g, cx0, cx1, 0.21, 0.42, sz0 + 0.18, sz1, mats.linenOatmeal);
+    addBox(g, cx0 + 0.01, cx1 - 0.01, 0.42, 0.80, sz0 + 0.17, sz0 + 0.34, mats.linenOatmeal);
   }
   // Cozy Muji throw pillows (sage green, cream, warm terracotta)
   const addPillow = (px, py, pz, rotY, rotX, mat) => {
@@ -512,69 +509,67 @@ function buildLivingAndBalcony(parent, mats) {
     p.castShadow = true;
     g.add(p);
   };
-  addPillow(sx0 + 0.30, 0.56, sz1 - 0.40, 0.28, -0.18, mats.linenSage);
-  addPillow(sx0 + 0.56, 0.55, sz1 - 0.42, 0.08, -0.15, mats.linenCream);
-  addPillow(sx1 - 0.32, 0.56, sz1 - 0.40, -0.25, -0.18, mats.linenTerracotta);
+  addPillow(sx0 + 0.30, 0.56, sz0 + 0.40, -0.28, 0.18, mats.linenSage);
+  addPillow(sx0 + 0.56, 0.55, sz0 + 0.42, -0.08, 0.15, mats.linenCream);
+  addPillow(sx1 - 0.32, 0.56, sz0 + 0.40, 0.25, 0.18, mats.linenTerracotta);
 
-  // --- Muji Rounded Oak Coffee Table (X = 5620..6580, Z = 1150..1650) ---
+  // Framed Muji art pair above Sofa on W_TOP (facing +Z)
+  addFramedArt(g, mm(5740), 1.62, mm(206), 0.48, 0.60, 'z+', 'botanical', mats);
+  addFramedArt(g, mm(6420), 1.62, mm(206), 0.48, 0.60, 'z+', 'arch', mats);
+
+  // --- Muji Warm Rice-Paper / Linen Floor Lamp beside Sofa (X = 4860, Z = 480) ---
+  addCyl(g, 0.14, 0.15, 0.025, mm(4860), 0.012, mm(480), mats.mujiOakDark, { seg: 18 });
+  addCyl(g, 0.012, 0.015, 1.38, mm(4860), 0.70, mm(480), mats.mujiOak, { seg: 10 });
+  addCyl(g, 0.15, 0.18, 0.30, mm(4860), 1.48, mm(480), mats.lampShade, { seg: 20, cast: false });
+
+  // --- Muji Rounded Oak Coffee Table (X = 5620..6580, Z = 1360..1860) ---
   const ctx0 = mm(5620), ctx1 = mm(6580);
-  const ctz0 = mm(1150), ctz1 = mm(1650);
+  const ctz0 = mm(1360), ctz1 = mm(1860);
   addBox(g, ctx0, ctx1, 0.35, 0.38, ctz0, ctz1, mats.mujiOak);
-  addBox(g, ctx0 + 0.07, ctx1 - 0.07, 0.14, 0.16, ctz0 + 0.06, ctz1 - 0.06, mats.mujiOak); // lower magazine shelf
+  addBox(g, ctx0 + 0.07, ctx1 - 0.07, 0.14, 0.16, ctz0 + 0.06, ctz1 - 0.06, mats.mujiOak);
   for (const [lx, lz] of [[ctx0 + 0.06, ctz0 + 0.06], [ctx1 - 0.06, ctz0 + 0.06], [ctx0 + 0.06, ctz1 - 0.06], [ctx1 - 0.06, ctz1 - 0.06]]) {
     addCyl(g, 0.02, 0.015, 0.35, lx, 0.175, lz, mats.mujiOak, { seg: 10 });
   }
-  // Coffee table tray + books + tiny ceramic cup
-  addBox(g, mm(5820), mm(6120), 0.38, 0.398, mm(1300), mm(1500), mats.mujiOakDark, { cast: false });
-  addCyl(g, 0.032, 0.028, 0.065, mm(5930), 0.43, mm(1400), mats.ceramicSand, { seg: 12, cast: false });
-  addBox(g, mm(6220), mm(6440), 0.38, 0.408, mm(1280), mm(1460), mats.linenCream, { cast: false });
-  addBox(g, mm(6240), mm(6420), 0.408, 0.428, mm(1300), mm(1440), mats.linenSage, { cast: false });
+  addBox(g, mm(5820), mm(6120), 0.38, 0.398, mm(1510), mm(1710), mats.mujiOakDark, { cast: false });
+  addCyl(g, 0.032, 0.028, 0.065, mm(5930), 0.43, mm(1610), mats.ceramicSand, { seg: 12, cast: false });
+  addBox(g, mm(6220), mm(6440), 0.38, 0.408, mm(1490), mm(1670), mats.linenCream, { cast: false });
+  addBox(g, mm(6240), mm(6420), 0.408, 0.428, mm(1510), mm(1650), mats.linenSage, { cast: false });
 
-  // --- Muji Warm Rice-Paper / Linen Floor Lamp beside sofa (X = 4870, Z = 2520) ---
-  addCyl(g, 0.14, 0.15, 0.025, mm(4870), 0.012, mm(2520), mats.mujiOakDark, { seg: 18 });
-  addCyl(g, 0.012, 0.015, 1.38, mm(4870), 0.70, mm(2520), mats.mujiOak, { seg: 10 });
-  addCyl(g, 0.15, 0.18, 0.30, mm(4870), 1.48, mm(2520), mats.lampShade, { seg: 20, cast: false });
-
-  // --- Muji Low-Profile Slatted Oak TV Console (along W_TOP: X = 5020..6760, Z = 215..595) ---
-  const tvx0 = mm(5020), tvx1 = mm(6760);
-  const tvz0 = mm(215), tvz1 = mm(595);
+  // --- Muji Low-Profile Slatted Oak TV Console (SWAPPED to W_BR1_TOP: X = 5120..6820, Z = 2405..2785, facing -Z!) ---
+  const tvx0 = mm(5120), tvx1 = mm(6820);
+  const tvz0 = mm(2405), tvz1 = mm(2785);
   addBox(g, tvx0, tvx1, 0.13, 0.44, tvz0, tvz1, mats.mujiOak);
-  // Slatted oak door fronts + recessed cream drawer center
-  addBox(g, tvx0 + 0.58, tvx1 - 0.58, 0.15, 0.42, tvz1 - 0.01, tvz1 + 0.012, mats.mujiCream);
+  // Slatted oak door fronts + recessed cream drawer center facing -Z toward Sofa
+  addBox(g, tvx0 + 0.56, tvx1 - 0.56, 0.15, 0.42, tvz0 - 0.012, tvz0 + 0.01, mats.mujiCream);
   for (let i = 0; i < 11; i++) {
-    const lx = tvx0 + 0.04 + i * 0.048;
-    addBox(g, lx, lx + 0.022, 0.155, 0.415, tvz1 - 0.005, tvz1 + 0.014, mats.mujiOakDark, { cast: false });
-    const rx = tvx1 - 0.54 + i * 0.048;
-    addBox(g, rx, rx + 0.022, 0.155, 0.415, tvz1 - 0.005, tvz1 + 0.014, mats.mujiOakDark, { cast: false });
+    const lx = tvx0 + 0.04 + i * 0.046;
+    addBox(g, lx, lx + 0.022, 0.155, 0.415, tvz0 - 0.014, tvz0 + 0.005, mats.mujiOakDark, { cast: false });
+    const rx = tvx1 - 0.52 + i * 0.046;
+    addBox(g, rx, rx + 0.022, 0.155, 0.415, tvz0 - 0.014, tvz0 + 0.005, mats.mujiOakDark, { cast: false });
   }
   for (const [lx, lz] of [[tvx0 + 0.06, tvz0 + 0.05], [tvx1 - 0.06, tvz0 + 0.05], [tvx0 + 0.06, tvz1 - 0.05], [tvx1 - 0.06, tvz1 - 0.05]]) {
     addCyl(g, 0.02, 0.014, 0.13, lx, 0.065, lz, mats.mujiOak, { seg: 10 });
   }
-  // Small decor on TV console (ceramic vase + mini books)
-  addCyl(g, 0.032, 0.055, 0.18, tvx0 + 0.22, 0.53, mm(410), mats.ceramicSand, { seg: 14 });
-  addSmallPlant(g, tvx1 - 0.18, 0.44, mm(420), mats, 0.85, mats.ceramicWhite);
+  addCyl(g, 0.032, 0.055, 0.18, tvx0 + 0.20, 0.53, mm(2590), mats.ceramicSand, { seg: 14 });
+  addSmallPlant(g, tvx1 - 0.18, 0.44, mm(2580), mats, 0.85, mats.ceramicWhite);
 
-  // --- 55" Ultra-Slim Wall-Mounted TV ---
-  addBox(g, mm(5275), mm(6505), 0.90, 1.61, mm(212), mm(245), mats.matteBlackMetal);
-  addBox(g, mm(5290), mm(6490), 0.915, 1.595, mm(245), mm(252), mats.tvScreen, { cast: false });
+  // --- 55" Ultra-Slim Wall-Mounted TV on W_BR1_TOP facing -Z toward Sofa ---
+  addBox(g, mm(5355), mm(6585), 0.90, 1.61, mm(2755), mm(2788), mats.matteBlackMetal);
+  addBox(g, mm(5370), mm(6570), 0.915, 1.595, mm(2748), mm(2755), mats.tvScreen, { cast: false });
 
-  // --- Tall Indoor Olive/Ficus Plant in sunny South-East Living corner ---
-  addTallIndoorPlant(g, mm(7000), 0, mm(440), mats);
+  // --- Tall Indoor Olive/Ficus Plant in sunny South-West Living corner beside TV ---
+  addTallIndoorPlant(g, mm(7035), 0, mm(2540), mats);
 
   // --- Floor-to-Ceiling Muji Sheer + Oatmeal Curtains framing Balcony Sliding Door ---
-  // Curtain track near ceiling (X = 7165..7225, Z = 450..2680)
   addBox(g, mm(7180), mm(7215), 2.79, 2.83, mm(440), mm(2680), mats.aluminumFrame, { cast: false });
-  // Gathered drape panels on top & bottom sides of sliding glass door (Z = 450..820 and Z = 2320..2680)
   for (const [z0, z1] of [[mm(450), mm(820)], [mm(2320), mm(2680)]]) {
     addBox(g, mm(7155), mm(7215), 0.02, 2.79, z0, z1, mats.drapeCurtain, { cast: false });
   }
-  // Soft translucent sheer panels slightly overlapping glass edge
   addBox(g, mm(7215), mm(7232), 0.02, 2.79, mm(780), mm(1120), mats.sheerCurtain, { cast: false });
   addBox(g, mm(7215), mm(7232), 0.02, 2.79, mm(2040), mm(2360), mats.sheerCurtain, { cast: false });
 
   // --- Balcony Muji Corner (X = 7420..9030, Z = 750..2380, floorY = -0.035) ---
   const by = -0.035;
-  // Compact folding oak balcony chair + tiny round side table + terracotta herb pots
   addMujiChair(g, mm(8550), mm(1080), -0.45, mats, 0.88);
   addCyl(g, 0.21, 0.21, 0.025, mm(8520), by + 0.50, mm(1680), mats.mujiOak, { seg: 18 });
   addCyl(g, 0.02, 0.02, 0.48, mm(8520), by + 0.25, mm(1680), mats.mujiOakDark, { seg: 10 });
