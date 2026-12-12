@@ -447,19 +447,7 @@ function buildLivingAndBalcony(parent, mats, hooks) {
   b.addCyl(0.012, 0.015, 1.38, mm(4860), 0.70, mm(480), mats.mujiOak, { seg: 8 });
   b.addCyl(0.15, 0.18, 0.30, mm(4860), 1.48, mm(480), mats.lampShade, { seg: 18, cast: false });
 
-  // Rounded Oak Coffee Table
-  const ctx0 = mm(5620), ctx1 = mm(6580);
-  const ctz0 = mm(1360), ctz1 = mm(1860);
-  b.addFloorContactShadow(ctx0 - 0.05, ctx1 + 0.05, ctz0 - 0.05, ctz1 + 0.05, 0.010, mats.contactShadow);
-  b.addBox(ctx0, ctx1, 0.35, 0.38, ctz0, ctz1, mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(ctx0 + 0.07, ctx1 - 0.07, 0.14, 0.16, ctz0 + 0.06, ctz1 - 0.06, mats.mujiOak, { tile: 0.75, woodUV: true });
-  for (const [lx, lz] of [[ctx0 + 0.06, ctz0 + 0.06], [ctx1 - 0.06, ctz0 + 0.06], [ctx0 + 0.06, ctz1 - 0.06], [ctx1 - 0.06, ctz1 - 0.06]]) {
-    b.addCyl(0.02, 0.015, 0.35, lx, 0.175, lz, mats.mujiOak, { seg: 8 });
-  }
-  b.addBox(mm(5820), mm(6120), 0.38, 0.398, mm(1510), mm(1710), mats.mujiOakDark, { cast: false, tile: 0.5, woodUV: true });
-  b.addCyl(0.032, 0.028, 0.065, mm(5930), 0.43, mm(1610), mats.ceramicSand, { seg: 10, cast: false });
-  b.addBox(mm(6220), mm(6440), 0.38, 0.408, mm(1490), mm(1670), mats.linenCream, { cast: false });
-  b.addBox(mm(6240), mm(6420), 0.408, 0.428, mm(1510), mm(1650), mats.linenSage, { cast: false });
+  // Open woven jute rug center (no coffee table for spacious family living room)
 
   // Low-Profile Slatted Oak TV Console on W_BR1_TOP (X = 5120..6820, Z = 2405..2785)
   const tvx0 = mm(5120), tvx1 = mm(6820);
