@@ -12,4 +12,9 @@ video/fp-*-qa.jpg
 video/fp-verify.jpg
 video/fp-blend-check.jpg
 video/soundtrack.wav
+blender/renders/
+blender/output/
+blender/previews/
+blender/.tmp-*
+*.blend1
 .DS_Store
