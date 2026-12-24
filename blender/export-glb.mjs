@@ -4,7 +4,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChromeCDP } from '../fp-lib.mjs';
-import { buildPath } from '../fp-path.mjs';
+import { buildPath, CROSSFADE_SEC } from '../fp-path.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -12,24 +12,47 @@ const esbuildBin = path.join(rootDir, 'node_modules/@esbuild/linux-x64/bin/esbui
 const outGlb = path.join(__dirname, 'eResidence3_Flat19A.glb');
 const outCamJson = path.join(__dirname, 'camera-path.json');
 
-// 1. Export camera path + named room cameras in flat-local coordinates
-//    (Blender glTF import maps flat-local (x, y, z) -> Blender (x, -z, y))
+// 1. Export 5 turn-free forward-flow shots (with shortest-path Slerp-damped unit quaternions)
+//    + 12 named room cameras in flat-local Three.js coordinates.
 const FPS = 30;
 const P = buildPath(120);
-const totalFrames = Math.round(P.duration * FPS);
-const walkthrough = [];
-for (let f = 0; f < totalFrames; f++) {
-  const s = P.sample(f / FPS);
-  walkthrough.push({
-    frame: f + 1,
-    pos: s.pos.map((v) => Number(v.toFixed(4))),
-    target: s.target.map((v) => Number(v.toFixed(4))),
+
+let frameCursor = 1;
+const shotsOut = [];
+for (const sh of P.shots) {
+  const nFrames = Math.max(2, Math.round(sh.duration * FPS));
+  const startFrame = frameCursor;
+  const endFrame = frameCursor + nFrames - 1;
+  const keyframes = [];
+  for (let i = 0; i < nFrames; i++) {
+    const s = sh.sample(i / FPS);
+    keyframes.push({
+      frame: startFrame + i,
+      pos: s.pos.map((v) => Number(v.toFixed(4))),
+      target: s.target.map((v) => Number(v.toFixed(4))),
+      quat: s.quat.map((v) => Number(v.toFixed(6))), // Three.js [x, y, z, w]
+    });
+  }
+  shotsOut.push({
+    id: sh.id,
+    zh: sh.zh,
+    en: sh.en,
+    fov: sh.fov,
+    duration: Number(sh.duration.toFixed(3)),
+    startFrame,
+    endFrame,
+    frameCount: nFrames,
+    maxDegPerSec: sh.maxDegPerSec,
+    rooms: sh.rooms,
+    keyframes,
   });
+  frameCursor = endFrame + 1;
 }
+const totalFrames = frameCursor - 1;
 
 const ROOM_CAMERAS = [
-  { name: 'Cam_01_Foyer',        pos: [0.95, 1.46, 0.98], target: [4.20, 1.20, 1.30], fov: 64 },
-  { name: 'Cam_02_MujiCabinet',  pos: [4.32, 1.32, 2.58], target: [3.12, 1.08, 0.36], fov: 62 },
+  { name: 'Cam_01_Foyer',        pos: [0.95, 1.46, 0.98], target: [4.20, 1.24, 1.26], fov: 64 },
+  { name: 'Cam_02_EntryCabinet', pos: [4.15, 1.42, 2.55], target: [3.15, 1.38, 0.38], fov: 62 },
   { name: 'Cam_03_LivingDining', pos: [2.35, 1.48, 1.48], target: [6.90, 1.15, 1.50], fov: 56 },
   { name: 'Cam_04_LivingSofa',   pos: [7.05, 1.42, 2.25], target: [5.72, 0.96, 0.55], fov: 60 },
   { name: 'Cam_05_Balcony',      pos: [8.86, 1.52, 2.28], target: [7.68, 0.95, 1.15], fov: 64 },
@@ -44,10 +67,22 @@ const ROOM_CAMERAS = [
 
 fs.writeFileSync(
   outCamJson,
-  JSON.stringify({ fps: FPS, duration: Number(P.duration.toFixed(2)), totalFrames, rooms: P.rooms, roomCameras: ROOM_CAMERAS, walkthrough }, null, 0),
+  JSON.stringify(
+    {
+      fps: FPS,
+      crossfadeSec: CROSSFADE_SEC,
+      duration: Number((totalFrames / FPS).toFixed(2)),
+      totalFrames,
+      rooms: P.rooms,
+      roomCameras: ROOM_CAMERAS,
+      shots: shotsOut,
+    },
+    null,
+    0
+  ),
   'utf8'
 );
-console.log(`Wrote ${outCamJson} (${totalFrames} frames @ ${FPS} fps, ${ROOM_CAMERAS.length} room cameras)`);
+console.log(`Wrote ${outCamJson} (${shotsOut.length} forward-flow shots, ${totalFrames} frames @ ${FPS} fps, ${ROOM_CAMERAS.length} room cameras)`);
 
 // 2. Bundle browser GLB exporter entry with esbuild
 const entryJs = `
@@ -147,7 +182,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
-const { chrome, ws, cdp } = await launchChromeCDP(9271, 640, 480);
+const { chrome, ws, cdp } = await launchChromeCDP(9272, 640, 480);
 try {
   await cdp('Page.enable');
   await cdp('Page.navigate', { url: `http://127.0.0.1:${port}/` });

@@ -527,7 +527,7 @@ const html = `<!DOCTYPE html>
   <div class="hud-bottom">
     <div class="glass-card cam-dock" role="group" aria-label="Room camera views">
       <button class="pill-btn is-active" data-cam="dollhouse" type="button">3D Dollhouse</button>
-      <button class="pill-btn" data-cam="muji_cabinet" type="button">Muji Cabinet</button>
+      <button class="pill-btn" data-cam="muji_cabinet" type="button">Entry Cabinet</button>
       <button class="pill-btn" data-cam="living_dining" type="button">Living &amp; Dining</button>
       <button class="pill-btn" data-cam="br1" type="button">Kid BR1 (7yo)</button>
       <button class="pill-btn" data-cam="mbr" type="button">Master BR</button>

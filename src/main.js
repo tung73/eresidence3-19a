@@ -117,13 +117,13 @@ const CAMERA_PRESETS = {
     info: 'Top-down furnished floor plan — toggle Walls, Muji 無印風, or Dimensions (mm)',
   },
   muji_cabinet: {
-    label: 'Muji Cabinet',
-    pos: toWorld(4.32, 1.32, 2.58),
-    target: toWorld(3.12, 1.08, 0.36),
+    label: 'Entry Cabinet',
+    pos: toWorld(4.15, 1.42, 2.55),
+    target: toWorld(3.15, 1.38, 0.38),
     ceiling: true,
     wallMode: 'auto',
     fov: 64,
-    info: 'Custom Muji Cabinet (IMG_0190) by Foyer: 1900 × 380 × 2620 mm · Black-frame glass display, oak C-niche, shoe bay & stool',
+    info: 'Custom Entry Cabinet (1600 × 400 × 2850 mm): Travertine stone niche, smoked-bronze glass display, 45° beveled handleless doors & pull-out shoe tray',
   },
   living_dining: {
     label: 'Living & Dining',

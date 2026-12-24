@@ -1,10 +1,14 @@
 """
 Headless Blender renderer optimized for Apple Silicon (Mac mini M1/M2/M3/M4 Metal GPU).
+Supports Blender 4.0–5.x, EEVEE Next sky calibration, Cycles Metal GPU + OIDN,
+the 5 turn-free forward-flow Slerp-damped shots, and all 12 static room hero stills.
+
 Usage (called via render-mac.sh):
   Blender -b blender/eResidence3_Flat19A.blend -P blender/render-mac.py -- \
     --mode video --engine cycles --samples 64 --res 1280x720
 """
 import argparse
+import json
 import math
 import os
 import sys
@@ -16,9 +20,11 @@ parser.add_argument("--mode", choices=["video", "stills"], default="video")
 parser.add_argument("--engine", choices=["cycles", "eevee"], default="cycles")
 parser.add_argument("--samples", type=int, default=0)
 parser.add_argument("--res", default="1280x720")
+parser.add_argument("--shot", default="", help="Optional single shot id (e.g. Shot_01_FoyerLivingBalcony)")
 parser.add_argument("--start", type=int, default=0)
 parser.add_argument("--end", type=int, default=0)
 parser.add_argument("--step", type=int, default=1)
+parser.add_argument("--single-timeline", action="store_true", help="Render entire camera-marker timeline as one raw MP4")
 parser.add_argument("--out", default="")
 args = parser.parse_args(argv)
 
@@ -34,7 +40,6 @@ if args.engine == "cycles":
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
 
-    # Auto-detect best GPU backend: Metal (macOS Apple Silicon) -> OptiX -> CUDA -> CPU
     chosen = "NONE"
     for backend in ("METAL", "OPTIX", "CUDA", "HIP", "ONEAPI"):
         try:
@@ -136,9 +141,29 @@ else:
         scene.collection.objects.link(sun_obj)
     scene.view_settings.exposure = 0.30
 
-repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+script_dir = os.path.dirname(os.path.abspath(__file__))
+repo_root = os.path.dirname(script_dir)
+cam_json_path = os.path.join(script_dir, "camera-path.json")
+with open(cam_json_path, "r", encoding="utf-8") as f:
+    cam_data = json.load(f)
+
+
+def set_mp4_output(filepath):
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
+    if hasattr(scene.render.image_settings, "media_type"):
+        scene.render.image_settings.media_type = "VIDEO"
+    scene.render.image_settings.file_format = "FFMPEG"
+    scene.render.ffmpeg.format = "MPEG4"
+    scene.render.ffmpeg.codec = "H264"
+    scene.render.ffmpeg.constant_rate_factor = "HIGH"
+    scene.render.ffmpeg.ffmpeg_preset = "GOOD"
+    scene.render.filepath = filepath
+
 
 if args.mode == "stills":
+    # Unbind timeline camera markers in-memory so Blender honors scene.camera for static stills
+    for m in scene.timeline_markers:
+        m.camera = None
     out_dir = args.out or os.path.join(repo_root, "blender", "renders")
     os.makedirs(out_dir, exist_ok=True)
     if hasattr(scene.render.image_settings, "media_type"):
@@ -151,37 +176,42 @@ if args.mode == "stills":
         scene.render.filepath = os.path.join(out_dir, f"{name}.jpg")
         print(f"[render-mac] Rendering still {name} -> {scene.render.filepath}")
         bpy.ops.render.render(write_still=True)
-else:
-    scene.camera = bpy.data.objects["Walkthrough_Camera"]
+
+elif args.single_timeline or args.start > 0 or args.end > 0:
     if args.start > 0:
         scene.frame_start = args.start
     if args.end > 0:
         scene.frame_end = args.end
     scene.frame_step = max(1, args.step)
-
     out_path = args.out or os.path.join(repo_root, "video", "eResidence3_Flat19A_Blender_Walkthrough.mp4")
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-
-    # Render PNG frames to resumable folder if out_path ends with / else direct FFmpeg MP4
-    if out_path.endswith(os.sep) or os.path.isdir(out_path):
-        os.makedirs(out_path, exist_ok=True)
-        if hasattr(scene.render.image_settings, "media_type"):
-            scene.render.image_settings.media_type = "IMAGE"
-        scene.render.image_settings.file_format = "PNG"
-        scene.render.use_overwrite = False
-        scene.render.filepath = os.path.join(out_path, "f_")
-    else:
-        if hasattr(scene.render.image_settings, "media_type"):
-            scene.render.image_settings.media_type = "VIDEO"
-        scene.render.image_settings.file_format = "FFMPEG"
-        scene.render.ffmpeg.format = "MPEG4"
-        scene.render.ffmpeg.codec = "H264"
-        scene.render.ffmpeg.constant_rate_factor = "HIGH"
-        scene.render.ffmpeg.ffmpeg_preset = "GOOD"
-        scene.render.filepath = out_path
-
-    print(
-        f"[render-mac] Rendering frames {scene.frame_start}..{scene.frame_end} (step {scene.frame_step}) "
-        f"@ {W}x{H} ({scene.render.engine}, {samples} samples) -> {scene.render.filepath}"
-    )
+    set_mp4_output(out_path)
+    print(f"[render-mac] Rendering timeline {scene.frame_start}..{scene.frame_end} ({samples} samples) -> {out_path}")
     bpy.ops.render.render(animation=True)
+
+else:
+    # Unbind timeline markers in-memory and render each of the 5 forward-flow shots explicitly
+    for m in scene.timeline_markers:
+        m.camera = None
+    shots_dir = os.path.join(repo_root, "blender", "output", "shots")
+    os.makedirs(shots_dir, exist_ok=True)
+    shots = cam_data["shots"]
+    if args.shot:
+        shots = [s for s in shots if s["id"] == args.shot]
+        if not shots:
+            raise ValueError(f"Unknown --shot {args.shot}")
+
+    scene.frame_step = max(1, args.step)
+    for sh in shots:
+        shot_mp4 = os.path.join(shots_dir, f"{sh['id']}.mp4")
+        if os.path.exists(shot_mp4) and os.path.getsize(shot_mp4) > 50_000 and not args.shot:
+            print(f"[render-mac] Reusing existing {shot_mp4}")
+            continue
+        scene.camera = bpy.data.objects[sh["id"]]
+        scene.frame_start = int(sh["startFrame"])
+        scene.frame_end = int(sh["endFrame"])
+        set_mp4_output(shot_mp4)
+        print(
+            f"[render-mac] Rendering {sh['id']} (frames {scene.frame_start}..{scene.frame_end}, "
+            f"{sh['duration']:.1f}s @ {W}x{H}, {scene.render.engine}, {samples} samples) -> {shot_mp4}"
+        )
+        bpy.ops.render.render(animation=True)

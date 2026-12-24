@@ -191,148 +191,218 @@ function addMujiChair(batch, cx, cz, rotY, mats, scale = 1.0, floorY = 0) {
 }
 
 // ============================================================================
-// 1. EXACT CUSTOM MUJI CABINET FROM UPLOADED PHOTO (reference/cabinet-ref.jpeg)
-//    Placed along TOP wall (W_TOP_MAIN, Z = 202..582, facing +Z) right beside Foyer!
+// 1. CUSTOM ENTRY DISPLAY & SHOE CABINET (reference/entry-cabinet-ref.jpeg)
+//    1600 mm W × 2850 mm H (ceiling-fit) · Stepped depths 400/350/300/250 mm
+//    Travertine cave-stone open niche · Smoked-bronze glass doors · 45° J-pull bevels
+//    Placed along TOP wall (W_TOP_MAIN, Z = 202..602, facing +Z) beside Foyer!
 // ============================================================================
 function buildReferenceCabinet(parent, mats, hooks) {
   const g = new THREE.Group();
-  g.name = 'CustomMujiCabinet_IMG0190';
+  g.name = 'CustomEntryCabinet_1600';
   g.userData.isFurniture = true;
   const b = new MeshBatcher();
 
-  const xLeft = mm(2295);
-  const xSplit = mm(3705);
-  const xRight = mm(4195);
+  const xLeft = mm(2350);
+  const xSplit = mm(3550);  // Left 3 bays = 1200 mm (3 × 400 mm)
+  const xRight = mm(3950);  // Right tall column = 400 mm (total 1600 mm)
   const zBack = mm(202);
-  const zFront = mm(582);
-  const hTotal = mm(2620);
-  const frameT = 0.034;
+  const z400 = zBack + 0.400; // Base, countertop, drawers & tall right column (400 mm)
+  const z350 = zBack + 0.350; // Top overhead 4-door cabinet (350 mm, recessed 50 mm)
+  const z300 = zBack + 0.300; // Smoked-bronze glass display cabinet (300 mm, recessed 100 mm)
+  const z250 = zBack + 0.250; // Floating travertine display shelf (250 mm, recessed 150 mm)
 
-  // Grounding contact shadow along cabinet & stool base
-  b.addFloorContactShadow(mm(1990), mm(4230), zBack, zFront + 0.09, 0.0025, mats.contactShadow);
+  const yTrayTop = 0.150;   // 150 mm slide-out shoe tray
+  const yLowTop = 0.920;    // 770 mm lower doors (150..920)
+  const yCounter = 1.100;   // 180 mm drawers + countertop (920..1100)
+  const yShelf = 1.700;     // 600 mm lower open niche (1100..1700)
+  const yGlassBot = 1.950;  // 250 mm upper open niche (1700..1950)
+  const yGlassTop = 2.300;  // 350 mm glass display cabinet (1950..2300)
+  const hTotal = 2.850;     // 550 mm top overhead cabinet (2300..2850, flush to 2850 mm ceiling)
 
-  // Outer Natural Oak Surround Frame (directional woodUV!)
-  b.addBox(xLeft, xLeft + frameT, 0, hTotal, zBack, zFront, mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(xRight - frameT, xRight, 0, hTotal, zBack, zFront, mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(xLeft, xRight, hTotal - frameT, hTotal, zBack, zFront, mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(xSplit - 0.012, xSplit + 0.012, 0, hTotal - frameT, zBack, zFront - 0.012, mats.mujiOak, { tile: 0.75, woodUV: true });
+  const trimT = 0.018;      // Slim warm oak outer carcass / divider trim
+  const doorT = 0.020;      // Flush matte cream door thickness
+  const bevelGap = 0.016;   // 45° back-beveled J-pull shadow channel
 
-  // RIGHT COLUMN (X = 3705..4195): Full-height Cream Storage Door + Upper Cupboard
-  const rx0 = xSplit + 0.014;
-  const rx1 = xRight - frameT - 0.003;
-  b.addBox(rx0, rx1, 0, 0.055, zBack, zFront - 0.018, mats.mujiOak, { tile: 0.65, woodUV: true });
-  b.addBox(rx0, rx1, 0.055, hTotal - frameT, zBack, zFront - 0.024, mats.mujiCream);
-  b.addBox(rx0, rx1, 0.055, 1.976, zFront - 0.022, zFront, mats.mujiCream);
-  b.addBox(rx0, rx1, 1.984, hTotal - frameT - 0.004, zFront - 0.022, zFront, mats.mujiCream);
-  b.addBox(rx0 + 0.022, rx0 + 0.045, 0.86, 1.18, zFront, zFront + 0.022, mats.mujiOak, { cast: false, tile: 0.5, woodUV: true });
+  // Grounding contact shadow along cabinet & foyer stool footprint
+  b.addFloorContactShadow(mm(2000), mm(3990), zBack, z400 + 0.08, 0.0025, mats.contactShadow);
 
-  // LEFT 3-BAY MAIN SECTION (X = 2295..3705)
-  const bx0 = xLeft + frameT + 0.003;
-  const bx1 = xSplit - 0.014;
+  // Outer warm oak carcass surround (stepped depth profile matching side elevation)
+  // Left cheek: 400 mm base up to countertop, 300 mm across niche/glass, 350 mm at top cabinet
+  b.addBox(xLeft, xLeft + trimT, 0, yCounter, zBack, z400, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(xLeft, xLeft + trimT, yCounter, yGlassTop, zBack, z300, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(xLeft, xLeft + trimT, yGlassTop, hTotal, zBack, z350, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Right cheek: 400 mm tall column up to 2300 mm, 350 mm top cabinet
+  b.addBox(xRight - trimT, xRight, 0, yGlassTop, zBack, z400, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(xRight - trimT, xRight, yGlassTop, hTotal, zBack, z350, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Center vertical divider between 1200 mm left section and 400 mm right tall cabinet
+  b.addBox(xSplit - trimT * 0.5, xSplit + trimT * 0.5, 0, yGlassTop, zBack, z400 - 0.004, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Top ceiling trim cap (350 mm deep)
+  b.addBox(xLeft, xRight, hTotal - trimT, hTotal, zBack, z350, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Horizontal oak divider band beneath top overhead cabinet
+  b.addBox(xLeft, xRight, yGlassTop - trimT, yGlassTop, zBack, z350, mats.mujiOak, { tile: 0.7, woodUV: true });
+
+  // =========================================================================
+  // RIGHT COLUMN (400 mm W × 2300 mm H × 400 mm D) — Full-height vertical door
+  // with concealed vertical 45° bevel J-pull groove along left edge seam
+  // =========================================================================
+  const rx0 = xSplit + trimT * 0.5;
+  const rx1 = xRight - trimT;
+  // Carcass + recessed left bevel shadow channel
+  b.addBox(rx0, rx1, 0, yGlassTop - trimT, zBack, z400 - doorT - 0.004, mats.mujiCream);
+  b.addBox(rx0, rx0 + bevelGap, 0.018, yGlassTop - trimT - 0.004, z400 - doorT - 0.004, z400 - 0.009, mats.bevelShadow, { cast: false });
+  // Flush handleless full-height cream door (slight 45° recessed left edge)
+  b.addBox(rx0 + bevelGap, rx1 - 0.002, 0.018, yGlassTop - trimT - 0.004, z400 - doorT, z400, mats.mujiCream);
+  b.addBox(rx0 + 0.004, rx0 + bevelGap, 0.018, yGlassTop - trimT - 0.004, z400 - doorT, z400 - 0.010, mats.mujiCream, { cast: false });
+  // Subtle base plinth under right column
+  b.addBox(rx0, rx1, 0, 0.018, zBack, z400 - 0.012, mats.mujiOak, { cast: false, tile: 0.6, woodUV: true });
+
+  // =========================================================================
+  // LEFT 3-BAY MAIN SECTION (1200 mm W = 3 × 400 mm bays)
+  // =========================================================================
+  const bx0 = xLeft + trimT;
+  const bx1 = xSplit - trimT * 0.5;
   const bayW = (bx1 - bx0) / 3;
 
-  // Tier 1: Open Shoe Kick-Space with shoes & Muji slippers
-  b.addBox(bx0, bx1, 0, 0.205, zBack, zBack + 0.02, mats.mujiOakDark, { cast: false, tile: 0.75, woodUV: true });
+  // --- TIER 1: Bottom 150 mm Pull-Out Shoe Tray (抽拉式鞋抽，附滑軌) ---
+  b.addBox(bx0, bx1, 0, yTrayTop, zBack, zBack + 0.018, mats.mujiOakDark, { cast: false, tile: 0.7, woodUV: true });
+  // Low-profile oak pull-out tray base & side lip (slightly pulled forward 18 mm to hint slide-out rail!)
+  const trayZFront = z400 + 0.010;
+  b.addBox(bx0 + 0.014, bx1 - 0.014, 0.014, 0.032, zBack + 0.02, trayZFront, mats.mujiOak, { cast: false, tile: 0.65, woodUV: true });
+  b.addBox(bx0 + 0.014, bx1 - 0.014, 0.014, 0.052, trayZFront - 0.016, trayZFront, mats.mujiOak, { cast: false, tile: 0.65, woodUV: true });
+  b.addBox(bx0 + 0.014, bx0 + 0.028, 0.014, 0.068, zBack + 0.02, trayZFront, mats.mujiOak, { cast: false, tile: 0.65, woodUV: true });
+  b.addBox(bx1 - 0.028, bx1 - 0.014, 0.014, 0.068, zBack + 0.02, trayZFront, mats.mujiOak, { cast: false, tile: 0.65, woodUV: true });
+  // Brushed steel side extension runners / drawer slides (滑軌)
+  b.addBox(bx0 + 0.002, bx0 + 0.013, 0.034, 0.062, zBack + 0.02, z400 - 0.01, mats.brushedSteel, { cast: false });
+  b.addBox(bx1 - 0.013, bx1 - 0.002, 0.034, 0.062, zBack + 0.02, z400 - 0.01, mats.brushedSteel, { cast: false });
+  // 4 neat pairs of shoes inside the pull-out shoe tray
   const shoePairs = [
-    { x: bx0 + 0.16, mat: mats.shoeLeather, kind: 'sneaker' },
-    { x: bx0 + 0.46, mat: mats.ceramicWhite, kind: 'sneaker' },
-    { x: bx0 + 0.78, mat: mats.linenCream, kind: 'slipper' },
-    { x: bx0 + 1.08, mat: mats.linenWarmGray, kind: 'slipper' },
+    { x: bx0 + 0.16, mat: mats.ceramicWhite, kind: 'sneaker' },
+    { x: bx0 + 0.44, mat: mats.linenWarmGray, kind: 'sneaker' },
+    { x: bx0 + 0.72, mat: mats.shoeLeather, kind: 'loafer' },
+    { x: bx0 + 1.00, mat: mats.mujiOakDark, kind: 'loafer' },
   ];
   for (const sp of shoePairs) {
-    for (const dx of [-0.048, 0.048]) {
-      const shH = sp.kind === 'sneaker' ? 0.068 : 0.032;
-      b.addBox(sp.x + dx - 0.036, sp.x + dx + 0.036, 0.004, shH, zFront - 0.26, zFront - 0.04, sp.mat, { cast: false });
-      if (sp.kind === 'sneaker') {
-        b.addBox(sp.x + dx - 0.037, sp.x + dx + 0.037, 0.002, 0.018, zFront - 0.264, zFront - 0.036, mats.ceramicWhite, { cast: false });
-      }
+    for (const dx of [-0.046, 0.046]) {
+      const shH = sp.kind === 'sneaker' ? 0.064 : 0.048;
+      b.addBox(sp.x + dx - 0.034, sp.x + dx + 0.034, 0.034, 0.034 + shH, trayZFront - 0.26, trayZFront - 0.035, sp.mat, { cast: false });
+      b.addBox(sp.x + dx - 0.035, sp.x + dx + 0.035, 0.032, 0.046, trayZFront - 0.264, trayZFront - 0.032, mats.ceramicWhite, { cast: false });
     }
   }
+  // Oak divider shelf above shoe tray (Y = 150 mm)
+  b.addBox(bx0, bx1, yTrayTop - 0.018, yTrayTop, zBack, z400, mats.mujiOak, { tile: 0.7, woodUV: true });
 
-  // Tier 2: 3 Lower Matte Cream Shoe Cabinet Doors
-  b.addBox(bx0, bx1, 0.205, 0.78, zBack, zFront - 0.024, mats.mujiCream);
+  // --- TIER 2: 3 Lower Matte Cream Doors (770 mm H, Y = 150..920 mm, 400 mm D) ---
+  // Handleless with concealed 45° back-beveled J-pull groove along top edge
+  b.addBox(bx0, bx1, yTrayTop, yLowTop, zBack, z400 - doorT - 0.004, mats.mujiCream);
+  b.addBox(bx0, bx1, yLowTop - bevelGap - 0.004, yLowTop, z400 - doorT - 0.004, z400 - 0.008, mats.bevelShadow, { cast: false });
   for (let i = 0; i < 3; i++) {
-    const dx0 = bx0 + i * bayW + 0.003;
-    const dx1 = bx0 + (i + 1) * bayW - 0.003;
-    b.addBox(dx0, dx1, 0.208, 0.776, zFront - 0.022, zFront, mats.mujiCream);
-    const handleX = i === 0 ? dx1 - 0.042 : dx0 + 0.022;
-    b.addBox(handleX, handleX + 0.02, 0.56, 0.73, zFront, zFront + 0.02, mats.mujiOak, { cast: false, tile: 0.5, woodUV: true });
+    const dx0 = bx0 + i * bayW + 0.002;
+    const dx1 = bx0 + (i + 1) * bayW - 0.002;
+    b.addBox(dx0, dx1, yTrayTop + 0.003, yLowTop - bevelGap, z400 - doorT, z400, mats.mujiCream);
+    // Stepped 45° chamfer lip at top edge
+    b.addBox(dx0, dx1, yLowTop - bevelGap, yLowTop - 0.004, z400 - doorT, z400 - 0.010, mats.mujiCream, { cast: false });
   }
+  // Warm oak rail trim between lower doors and drawers
+  b.addBox(bx0, bx1, yLowTop, yLowTop + 0.014, zBack, z400 - 0.006, mats.mujiOak, { cast: false, tile: 0.7, woodUV: true });
 
-  // Tier 3: 2 Wide Natural Oak Drawers
+  // --- TIER 3: 2 Middle Drawers (180 mm H, Y = 920..1100 mm, 400 mm D) ---
+  // Handleless with concealed 45° bevel along top edge + countertop cap at 1100 mm
+  const counterT = 0.022;
+  const drBot = yLowTop + 0.014;
+  const drTop = yCounter - counterT;
   const drW = (bx1 - bx0) / 2;
+  b.addBox(bx0, bx1, drBot, drTop, zBack, z400 - doorT - 0.004, mats.mujiCream);
+  b.addBox(bx0, bx1, drTop - bevelGap, drTop, z400 - doorT - 0.004, z400 - 0.008, mats.bevelShadow, { cast: false });
   for (let i = 0; i < 2; i++) {
-    const dx0 = bx0 + i * drW + 0.003;
-    const dx1 = bx0 + (i + 1) * drW - 0.003;
-    b.addBox(dx0, dx1, 0.784, 0.952, zFront - 0.024, zFront, mats.mujiOak, { tile: 0.7, woodUV: true });
-    const midX = (dx0 + dx1) * 0.5;
-    b.addBox(midX - 0.065, midX + 0.065, 0.858, 0.878, zFront, zFront + 0.02, mats.mujiOakDark, { cast: false, tile: 0.5, woodUV: true });
+    const dx0 = bx0 + i * drW + 0.002;
+    const dx1 = bx0 + (i + 1) * drW - 0.002;
+    b.addBox(dx0, dx1, drBot + 0.003, drTop - bevelGap, z400 - doorT, z400, mats.mujiCream);
+    b.addBox(dx0, dx1, drTop - bevelGap, drTop - 0.003, z400 - doorT, z400 - 0.010, mats.mujiCream, { cast: false });
   }
-  b.addBox(bx0, bx1, 0.955, 0.985, zBack, zFront, mats.mujiOak, { tile: 0.75, woodUV: true });
+  // Countertop slab (Y = 1078..1100 mm, depth 400 mm, warm cream stone/oak edge)
+  b.addBox(bx0, bx1, yCounter - counterT, yCounter, zBack, z400, mats.mujiCreamLight);
+  b.addBox(bx0, bx1, yCounter - counterT, yCounter - counterT + 0.005, z400 - 0.012, z400, mats.mujiOak, { cast: false, tile: 0.7, woodUV: true });
 
-  // Tier 4: Open Warm Oak C-Niche with tray, plants & LED strip
-  b.addBox(bx0, bx1, 0.985, 1.47, zBack, zBack + 0.022, mats.mujiOak, { tile: 0.8, woodUV: true });
-  b.addBox(bx0, bx0 + 0.022, 0.985, 1.47, zBack, zFront, mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(bx1 - 0.022, bx1, 0.985, 1.47, zBack, zFront, mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(bx0 + 0.05, bx1 - 0.05, 1.458, 1.47, zBack + 0.11, zBack + 0.14, mats.emissiveWarm, { cast: false });
+  // --- TIER 4: Open Travertine Stone Display Niche (850 mm total: 600 mm + 250 mm) ---
+  // Back wall clad in natural warm beige travertine cave stone (岩石洞石紋理)
+  b.addBox(bx0, bx1, yCounter, yGlassBot, zBack, zBack + 0.024, mats.travertineStone, { tile: 0.72 });
+  // Floating 250 mm-deep travertine display shelf at Y = 1700 mm (600 mm above countertop)
+  const shelfT = 0.024;
+  b.addBox(bx0, bx1, yShelf, yShelf + shelfT, zBack + 0.024, z250, mats.travertineStone, { tile: 0.6 });
+  // Subtle warm oak under-lip on floating shelf
+  b.addBox(bx0, bx1, yShelf - 0.004, yShelf, zBack + 0.024, z250 - 0.004, mats.mujiOak, { cast: false, tile: 0.7, woodUV: true });
 
-  b.addBox(bx0 + 0.12, bx0 + 0.44, 0.986, 1.006, zFront - 0.23, zFront - 0.07, mats.mujiOakDark, { cast: false, tile: 0.5, woodUV: true });
-  addSmallPlant(b, bx0 + 0.16, 0.986, zFront - 0.17, mats, 0.82, mats.ceramicWhite);
-  addSmallPlant(b, bx1 - 0.18, 0.986, zFront - 0.18, mats, 1.25, mats.ceramicSand);
+  // Minimalist Muji styling on countertop & floating travertine shelf
+  b.addBox(bx0 + 0.10, bx0 + 0.40, yCounter + 0.001, yCounter + 0.018, z400 - 0.24, z400 - 0.08, mats.mujiOakDark, { cast: false, tile: 0.5, woodUV: true });
+  addSmallPlant(b, bx0 + 0.16, yCounter + 0.018, z400 - 0.16, mats, 0.85, mats.ceramicWhite);
+  b.addCyl(0.045, 0.058, 0.18, bx1 - 0.22, yCounter + 0.09, z400 - 0.17, mats.ceramicSand, { seg: 14, cast: false });
+  addSmallPlant(b, bx1 - 0.36, yCounter + 0.001, z400 - 0.15, mats, 1.05, mats.terracottaPot);
+  // Decor on floating 250 mm shelf (Y = 1724 mm)
+  b.addCyl(0.032, 0.028, 0.095, bx0 + 0.24, yShelf + shelfT + 0.048, z250 - 0.09, mats.ceramicWhite, { seg: 10, cast: false });
+  b.addCyl(0.026, 0.024, 0.072, bx0 + 0.34, yShelf + shelfT + 0.036, z250 - 0.09, mats.ceramicSand, { seg: 10, cast: false });
+  b.addBox(bx1 - 0.34, bx1 - 0.14, yShelf + shelfT, yShelf + shelfT + 0.16, zBack + 0.035, zBack + 0.055, mats.mujiOak, { cast: false, tile: 0.5, woodUV: true });
+  b.addBox(bx1 - 0.325, bx1 - 0.155, yShelf + shelfT + 0.015, yShelf + shelfT + 0.145, zBack + 0.052, zBack + 0.058, mats.mujiCreamLight, { cast: false });
 
-  // Tier 5: 3 Matte-Black-Framed Glass Display Doors + Glassware
-  b.addBox(bx0, bx1, 1.47, 1.49, zBack, zFront, mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(bx0, bx1, 1.49, 1.98, zBack, zBack + 0.02, mats.mujiOak, { tile: 0.8, woodUV: true });
-  b.addBox(bx0 + 0.02, bx1 - 0.02, 1.71, 1.72, zBack + 0.025, zFront - 0.04, mats.cabinetGlass, { cast: false, receive: false });
+  // --- TIER 5: Tinted Smoked-Bronze Glass Display Cabinet (350 mm H × 300 mm D) ---
+  // Y = 1950..2300 mm, Z = 202..502 mm (recessed 100 mm from 400 mm base)
+  // Carcass bottom/top/sides + travertine stone back wall visible through smoked glass
+  b.addBox(bx0, bx1, yGlassBot, yGlassBot + 0.018, zBack, z300, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(bx0, bx1, yGlassTop - trimT - 0.016, yGlassTop - trimT, zBack, z300, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(bx0, bx1, yGlassBot + 0.018, yGlassTop - trimT - 0.016, zBack, zBack + 0.024, mats.travertineStone, { tile: 0.72 });
+  // Concealed warm LED strips: underside washing down travertine wall + interior top glow
+  b.addBox(bx0 + 0.03, bx1 - 0.03, yGlassBot - 0.008, yGlassBot + 0.001, zBack + 0.06, zBack + 0.095, mats.emissiveWarm, { cast: false });
+  b.addBox(bx0 + 0.04, bx1 - 0.04, yGlassTop - trimT - 0.024, yGlassTop - trimT - 0.016, zBack + 0.07, zBack + 0.10, mats.emissiveWarm, { cast: false });
 
-  const bf = 0.022;
-  for (let i = 0; i < 3; i++) {
-    const gx0 = bx0 + i * bayW + 0.003;
-    const gx1 = bx0 + (i + 1) * bayW - 0.003;
-    if (i > 0) b.addBox(gx0 - 0.01, gx0 + 0.006, 1.49, 1.97, zBack + 0.02, zFront - 0.03, mats.mujiOak, { cast: false, tile: 0.7, woodUV: true });
+  // Two wide bronze-framed smoked-glass swing doors (2 × 600 mm across the 1200 mm span)
+  const gDoorW = (bx1 - bx0) / 2;
+  const bf = 0.020;
+  for (let i = 0; i < 2; i++) {
+    const gx0 = bx0 + i * gDoorW + 0.002;
+    const gx1 = bx0 + (i + 1) * gDoorW - 0.002;
+    const gy0 = yGlassBot + 0.003;
+    const gy1 = yGlassTop - trimT - 0.003;
+    // Bronze aluminum perimeter rails
+    b.addBox(gx0, gx1, gy0, gy0 + bf, z300 - 0.018, z300 + 0.002, mats.bronzeFrame, { cast: false });
+    b.addBox(gx0, gx1, gy1 - bf, gy1, z300 - 0.018, z300 + 0.002, mats.bronzeFrame, { cast: false });
+    b.addBox(gx0, gx0 + bf, gy0, gy1, z300 - 0.018, z300 + 0.002, mats.bronzeFrame, { cast: false });
+    b.addBox(gx1 - bf, gx1, gy0, gy1, z300 - 0.018, z300 + 0.002, mats.bronzeFrame, { cast: false });
+    // Smoked-bronze translucent glass pane
+    b.addBox(gx0 + bf, gx1 - bf, gy0 + bf, gy1 - bf, z300 - 0.011, z300 - 0.004, mats.bronzeGlass, { cast: false, receive: false });
 
-    b.addBox(gx0, gx1, 1.472, 1.472 + bf, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal, { cast: false });
-    b.addBox(gx0, gx1, 1.976 - bf, 1.976, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal, { cast: false });
-    b.addBox(gx0, gx0 + bf, 1.472, 1.976, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal, { cast: false });
-    b.addBox(gx1 - bf, gx1, 1.472, 1.976, zFront - 0.02, zFront + 0.004, mats.matteBlackMetal, { cast: false });
-    b.addBox(gx0 + bf, gx1 - bf, 1.472 + bf, 1.976 - bf, zFront - 0.012, zFront - 0.004, mats.cabinetGlass, { cast: false, receive: false });
-
+    // Curated display glassware & ceramics inside each glass bay
     const midX = (gx0 + gx1) * 0.5;
-    const itemZ = zFront - 0.19;
+    const itemZ = z300 - 0.13;
+    const sy = yGlassBot + 0.020;
     if (i === 0) {
-      for (const shelfY of [1.495, 1.725]) {
-        for (const dx of [-0.11, -0.02, 0.08]) {
-          b.addCyl(0.022, 0.022, 0.006, midX + dx, shelfY + 0.003, itemZ, mats.ceramicWhite, { seg: 8, cast: false });
-          b.addCyl(0.004, 0.004, 0.08, midX + dx, shelfY + 0.045, itemZ, mats.chrome, { seg: 6, cast: false });
-          b.addCyl(0.026, 0.016, 0.075, midX + dx, shelfY + 0.115, itemZ, mats.cabinetGlass, { seg: 10, cast: false, receive: false });
-        }
-      }
-    } else if (i === 1) {
-      for (const dx of [-0.09, 0.05]) {
-        b.addCyl(0.036, 0.032, 0.085, midX + dx, 1.535, itemZ, mats.ceramicSand, { seg: 10, cast: false });
-      }
-      for (const dx of [-0.10, -0.02, 0.06, 0.13]) {
-        b.addCyl(0.024, 0.02, 0.09, midX + dx, 1.768, itemZ, mats.cabinetGlass, { seg: 8, cast: false, receive: false });
+      for (const dx of [-0.16, -0.05, 0.06, 0.17]) {
+        b.addCyl(0.022, 0.022, 0.005, midX + dx, sy + 0.003, itemZ, mats.ceramicWhite, { seg: 8, cast: false });
+        b.addCyl(0.004, 0.004, 0.068, midX + dx, sy + 0.039, itemZ, mats.chrome, { seg: 6, cast: false });
+        b.addCyl(0.025, 0.015, 0.072, midX + dx, sy + 0.105, itemZ, mats.cabinetGlass, { seg: 10, cast: false, receive: false });
       }
     } else {
-      addSmallPlant(b, midX + 0.06, 1.495, itemZ, mats, 0.85, mats.ceramicWhite);
-      b.addCyl(0.032, 0.028, 0.072, midX - 0.10, 1.53, itemZ, mats.ceramicSand, { seg: 10, cast: false });
-      for (const dx of [-0.09, 0.01, 0.11]) {
-        b.addCyl(0.03, 0.026, 0.078, midX + dx, 1.762, itemZ, mats.ceramicWhite, { seg: 10, cast: false });
-      }
+      b.addCyl(0.042, 0.036, 0.125, midX - 0.14, sy + 0.063, itemZ, mats.ceramicSand, { seg: 12, cast: false });
+      b.addCyl(0.034, 0.030, 0.095, midX, sy + 0.048, itemZ, mats.ceramicWhite, { seg: 10, cast: false });
+      b.addCyl(0.038, 0.046, 0.150, midX + 0.14, sy + 0.075, itemZ, mats.terracottaPot, { seg: 12, cast: false });
     }
   }
 
-  // Tier 6: 3 Upper Matte Cream Storage Doors
-  b.addBox(bx0, bx1, 1.984, hTotal - frameT - 0.004, zBack, zFront - 0.024, mats.mujiCream);
-  for (let i = 0; i < 3; i++) {
-    const ux0 = bx0 + i * bayW + 0.003;
-    const ux1 = bx0 + (i + 1) * bayW - 0.003;
-    b.addBox(ux0, ux1, 1.984, hTotal - frameT - 0.004, zFront - 0.022, zFront, mats.mujiCream);
+  // --- TIER 6: Topmost 4-Door Overhead Cabinet (550 mm H × 350 mm D, recessed 50 mm) ---
+  // Spans full 1600 mm width (4 × 400 mm flush matte cream doors) with 45° bevel on bottom edge
+  const topBot = yGlassTop;
+  const topTop = hTotal - trimT;
+  const topBayW = (xRight - xLeft - trimT * 2) / 4;
+  b.addBox(xLeft + trimT, xRight - trimT, topBot, topTop, zBack, z350 - doorT - 0.004, mats.mujiCream);
+  b.addBox(xLeft + trimT, xRight - trimT, topBot, topBot + bevelGap, z350 - doorT - 0.004, z350 - 0.008, mats.bevelShadow, { cast: false });
+  for (let i = 0; i < 4; i++) {
+    const tx0 = xLeft + trimT + i * topBayW + 0.002;
+    const tx1 = xLeft + trimT + (i + 1) * topBayW - 0.002;
+    b.addBox(tx0, tx1, topBot + bevelGap, topTop - 0.003, z350 - doorT, z350, mats.mujiCream);
+    // Stepped 45° bevel underside lip
+    b.addBox(tx0, tx1, topBot + 0.003, topBot + bevelGap, z350 - doorT, z350 - 0.010, mats.mujiCream, { cast: false });
   }
 
-  // Wooden Shoe-Changing Stool beside Foyer edge
-  const stX0 = mm(2010), stX1 = mm(2260);
+  // Wooden Shoe-Changing Stool beside Foyer edge (X = 2020..2270 mm)
+  const stX0 = mm(2020), stX1 = mm(2270);
   const stZ0 = mm(230), stZ1 = mm(545);
   const stH = 0.42;
   b.addBox(stX0, stX1, stH - 0.026, stH, stZ0, stZ1, mats.mujiOak, { tile: 0.6, woodUV: true });
@@ -342,9 +412,9 @@ function buildReferenceCabinet(parent, mats, hooks) {
   }
   b.addBox(stX0 + 0.06, stX1 - 0.06, 0.148, 0.195, stZ0 + 0.08, stZ1 - 0.08, mats.linenWarmGray, { cast: false });
 
-  b.flush(g, 'MujiCabinet');
+  b.flush(g, 'EntryCabinet1600');
   parent.add(g);
-  hooks.registerTallBacker('W_TOP_MAIN', g, { x0: xLeft, x1: xRight, z0: zBack, z1: zFront }, { x: 0, z: -1 });
+  hooks.registerTallBacker('W_TOP_MAIN', g, { x0: xLeft, x1: xRight, z0: zBack, z1: z400 }, { x: 0, z: -1 });
 }
 
 // ============================================================================

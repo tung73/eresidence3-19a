@@ -586,6 +586,93 @@ function createQuartzTexture() {
 }
 
 /**
+ * Natural Travertine / Cave Stone (岩石洞石紋理) with horizontal sedimentary strata & micro-pores.
+ */
+function createTravertineTextures() {
+  const size = 512;
+  const colorC = makeCanvas(size, size);
+  const roughC = makeCanvas(size, size);
+  const heightC = makeCanvas(size, size);
+  const ctx = colorC.getContext('2d');
+  const rCtx = roughC.getContext('2d');
+  const hCtx = heightC.getContext('2d');
+  const rand = mulberry32(8801);
+
+  ctx.fillStyle = '#ddd0bc';
+  ctx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = '#a8a8a8';
+  rCtx.fillRect(0, 0, size, size);
+  hCtx.fillStyle = '#868686';
+  hCtx.fillRect(0, 0, size, size);
+
+  // Horizontal sedimentary limestone bands
+  for (let y = 0; y < size; y += 2) {
+    const wave = Math.sin((y / size) * Math.PI * 14) * 0.5 + Math.sin((y / size) * Math.PI * 34 + 1.1) * 0.35;
+    const tone = wave * 12 + (rand() - 0.5) * 10;
+    const r = Math.min(242, Math.max(175, Math.round(218 + tone)));
+    const g = Math.min(232, Math.max(158, Math.round(203 + tone * 0.94)));
+    const b = Math.min(212, Math.max(134, Math.round(180 + tone * 0.86)));
+    ctx.fillStyle = `rgba(${r},${g},${b},0.48)`;
+    ctx.fillRect(0, y, size, 2 + Math.floor(rand() * 3));
+
+    const rv = Math.min(210, Math.max(125, Math.round(162 - tone * 1.1)));
+    rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+    rCtx.fillRect(0, y, size, 2);
+
+    const hv = Math.min(170, Math.max(95, Math.round(132 + tone * 0.8)));
+    hCtx.fillStyle = `rgb(${hv},${hv},${hv})`;
+    hCtx.fillRect(0, y, size, 2);
+  }
+
+  // Organic mineral streaks
+  for (let i = 0; i < 65; i++) {
+    const y0 = rand() * size;
+    const amp = 2 + rand() * 5;
+    const freq = (1 + Math.floor(rand() * 3)) * Math.PI * 2 / size;
+    const dark = rand() > 0.38;
+    ctx.strokeStyle = dark ? `rgba(148,128,102,${0.12 + rand() * 0.16})` : `rgba(248,242,230,${0.16 + rand() * 0.18})`;
+    ctx.lineWidth = 1 + rand() * 2.8;
+    ctx.beginPath();
+    for (let x = 0; x <= size; x += 8) {
+      const y = y0 + Math.sin(x * freq + i) * amp;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+
+  // Signature travertine horizontal cavities / pores
+  for (let i = 0; i < 240; i++) {
+    const px = rand() * size;
+    const py = rand() * size;
+    const pw = 3 + rand() * 14;
+    const ph = 1 + rand() * 2.2;
+    ctx.fillStyle = `rgba(132,114,90,${0.18 + rand() * 0.24})`;
+    ctx.beginPath();
+    ctx.ellipse(px, py, pw * 0.5, ph * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    rCtx.fillStyle = 'rgba(235,235,235,0.65)';
+    rCtx.fillRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
+
+    hCtx.fillStyle = 'rgba(42,42,42,0.75)';
+    hCtx.fillRect(px - pw * 0.5, py - ph * 0.5, pw, ph);
+  }
+
+  const map = new THREE.CanvasTexture(colorC);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.anisotropy = 4;
+
+  const roughnessMap = new THREE.CanvasTexture(roughC);
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+  roughnessMap.anisotropy = 4;
+
+  const normalMap = heightToNormalTexture(heightC, 1.35, 1);
+  return { map, roughnessMap, normalMap };
+}
+
+/**
  * Soft Grounding Contact Ambient-Occlusion Shadow Decal Texture.
  */
 function createContactShadowTexture() {
@@ -647,6 +734,7 @@ export function createMaterials() {
   const jute = createJuteRugTextures();
   const rattan = createRattanTextures();
   const quartzMap = createQuartzTexture();
+  const travertine = createTravertineTextures();
   const contactShadowMap = createContactShadowTexture();
 
   const entranceWood = createSeamlessWoodSet([116, 76, 46], 401, 1.15);
@@ -924,6 +1012,33 @@ export function createMaterials() {
       metalness: 0.28,
       envMapIntensity: 1.75,
       depthWrite: false,
+    }),
+    travertineStone: new THREE.MeshStandardMaterial({
+      map: travertine.map,
+      roughnessMap: travertine.roughnessMap,
+      normalMap: travertine.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.68,
+      metalness: 0.02,
+    }),
+    bronzeFrame: new THREE.MeshStandardMaterial({
+      color: 0x5c4a3a, // warm anodized architectural bronze glass trim
+      roughness: 0.34,
+      metalness: 0.68,
+    }),
+    bronzeGlass: new THREE.MeshStandardMaterial({
+      color: 0xa89074, // smoked warm-bronze display glass
+      opacity: 0.34,
+      transparent: true,
+      roughness: 0.06,
+      metalness: 0.24,
+      envMapIntensity: 1.7,
+      depthWrite: false,
+    }),
+    bevelShadow: new THREE.MeshStandardMaterial({
+      color: 0xc2b5a2, // recessed 45° J-pull bevel shadow channel
+      roughness: 0.62,
+      metalness: 0.02,
     }),
     linenOatmeal: new THREE.MeshStandardMaterial({
       color: 0xdad0c2, // Muji oatmeal cotton-linen sofa
