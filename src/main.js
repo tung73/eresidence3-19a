@@ -145,12 +145,12 @@ const CAMERA_PRESETS = {
   },
   kitchen: {
     label: 'Open Kitchen',
-    pos: toWorld(2.08, 1.48, 2.38),
-    target: toWorld(1.02, 1.08, 2.50),
+    pos: toWorld(2.18, 1.48, 2.44),
+    target: toWorld(1.05, 1.08, 2.42),
     ceiling: true,
     wallMode: 'auto',
     fov: 68,
-    info: 'Open Kitchen: Built-in Muji 3-door fridge (doors facing kitchen window), L-shaped cabinets, 2-burner hob & window sink',
+    info: 'Open Kitchen: Built-in 900 × 700 mm fridge & tall pull-out pantry cabinet (facing kitchen window), L-shaped cabinets, hob & window sink',
   },
   bathroom: {
     label: 'Bathroom',

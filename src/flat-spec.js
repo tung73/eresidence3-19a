@@ -76,7 +76,7 @@ export const ROOMS = [
     labelPos: { x: 1080, z: 3680 },
     dimensionsText: '1650 × 1550 mm open + 1550 × 2275 mm wet zone',
     areaSqM: 4.45,
-    camera: { pos: [2.08, 1.48, 2.38], target: [1.02, 1.08, 2.50] },
+    camera: { pos: [2.18, 1.48, 2.44], target: [1.05, 1.08, 2.42] },
   },
   {
     id: 'bathroom',

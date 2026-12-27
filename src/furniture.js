@@ -451,9 +451,11 @@ function buildFoyerAndDining(parent, mats, hooks) {
 }
 
 // ============================================================================
-// 2b. OPEN KITCHEN BUILT-IN FRIDGE HOUSING & 3-DOOR REFRIGERATOR
-//     Tucked beside W_PD_SOLID (X = 1054..1700, Z = 1262..1920, H = 2450 mm)
-//     Fridge front & doors face +Z (opening directly toward Kitchen Window WIN_KIT)
+// 2b. OPEN KITCHEN BUILT-IN FRIDGE & TALL PULL-OUT PANTRY CABINET
+//     Fits full alcove width beside W_PD_SOLID: X = 1054..1950 (896 mm W)
+//     Outer depth: Z = 1250..1950 (700 mm D), H = 2450 mm (flush to ceiling bulkhead)
+//     Left bay: 600 mm 3-door Muji fridge · Right bay: ~250 mm tall pull-out pantry
+//     Both doors & overhead storage face +Z (pointing toward Kitchen Window WIN_KIT)
 // ============================================================================
 function buildKitchenFridge(parent, mats, hooks) {
   const g = new THREE.Group();
@@ -461,50 +463,73 @@ function buildKitchenFridge(parent, mats, hooks) {
   g.userData.isFurniture = true;
   const b = new MeshBatcher();
 
-  const x0 = mm(1054), x1 = mm(1700); // 646 mm total housing width
-  const z0 = mm(1262), z1 = mm(1920); // 658 mm depth; front faces +Z toward WIN_KIT
+  const x0 = mm(1054), x1 = mm(1950); // 896 mm outer width — flush with W_PD_SOLID tile & x=1950 ceiling bulkhead
+  const z0 = mm(1250), z1 = mm(1950); // 700 mm exact outer depth — flush with z=1250 foyer ceiling step
   const hCeil = 2.450;                // Flush to 2450 mm Open Kitchen ceiling
   const yCabBot = 1.875;              // Overhead storage cabinet starts at 1875 mm
-  const tSide = 0.022;                // Outer oak/cream carcass cheek thickness
-  const tBack = 0.022;                // Finished foyer-facing back panel thickness
+  const tSide = 0.020;                // Outer carcass cheek thickness (20 mm)
+  const tBack = 0.020;                // Finished foyer-facing back panel thickness (20 mm)
+  const divT = 0.018;                 // Center oak vertical divider between fridge & pantry (18 mm)
+  const doorT = 0.020;                // Flush matte-cream door thickness (20 mm)
+  const bevelGap = 0.016;             // 45° back-beveled J-pull shadow channel
 
-  // Grounding contact shadow under fridge & surround
-  b.addFloorContactShadow(x0 - 0.02, x1 + 0.04, z0 - 0.02, z1 + 0.08, 0.0025, mats.contactShadow);
+  const ix0 = x0 + tSide;             // 1074 mm — left interior edge of fridge niche
+  const xDiv0 = mm(1694);             // 620 mm clear fridge niche (1074..1694)
+  const xDiv1 = xDiv0 + divT;         // 1712 mm — left interior edge of tall pull-out pantry
+  const ix1 = x1 - tSide;             // 1930 mm — right interior edge of pantry (218 mm inner / ~240 mm module)
 
-  // Full-height Muji oak & matte-cream housing surround (clean finish toward Foyer -Z & Living +X)
-  // Left liner against W_PD_SOLID tiles
-  b.addBox(x0, x0 + tSide, 0, hCeil, z0, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
-  // Right cheek facing Living room (+X): matte cream outer panel with warm oak front/back trim stiles
-  b.addBox(x1 - tSide, x1, 0, hCeil, z0 + 0.02, z1 - 0.02, mats.mujiCream);
-  b.addBox(x1 - tSide - 0.002, x1 + 0.001, 0, hCeil, z0, z0 + 0.022, mats.mujiOak, { tile: 0.7, woodUV: true });
-  b.addBox(x1 - tSide - 0.002, x1 + 0.001, 0, hCeil, z1 - 0.022, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
-  // Back panel facing Entrance Foyer (-Z): crisp flush matte cream framed in oak
-  b.addBox(x0 + tSide, x1 - tSide, 0, hCeil, z0, z0 + tBack, mats.mujiCream);
-  b.addBox(x0, x1, hCeil - 0.020, hCeil, z0, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Grounding contact shadow under cabinet footprint
+  b.addFloorContactShadow(x0 - 0.01, x1 + 0.04, z0 - 0.02, z1 + 0.08, 0.0025, mats.contactShadow);
 
-  // Overhead 2-door storage cabinet above fridge (Y = 1875..2450 mm, facing +Z toward kitchen window)
-  const doorT = 0.020;
-  const bevelGap = 0.016;
-  const ix0 = x0 + tSide;
-  const ix1 = x1 - tSide;
-  const midX = (ix0 + ix1) * 0.5;
-  b.addBox(ix0, ix1, yCabBot, yCabBot + 0.018, z0 + tBack, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
-  b.addBox(ix0, ix1, yCabBot + 0.018, hCeil - 0.020, z0 + tBack, z1 - doorT - 0.004, mats.mujiCream);
-  b.addBox(ix0, ix1, yCabBot + 0.018, yCabBot + 0.018 + bevelGap, z1 - doorT - 0.004, z1 - 0.008, mats.bevelShadow, { cast: false });
-  for (const [dx0, dx1] of [[ix0 + 0.002, midX - 0.002], [midX + 0.002, ix1 - 0.002]]) {
+  // --- OUTER CARCASS & FINISHED FOYER/LIVING PANELS ---
+  // Left oak liner against W_PD_SOLID kitchen tiles
+  b.addBox(x0, ix0, 0, hCeil, z0, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Right finished cheek facing Living Room (+X, flush at x=1950): matte cream inset framed in warm oak stiles
+  b.addBox(ix1, x1, 0, hCeil - 0.020, z0 + 0.020, z1 - 0.020, mats.mujiCream);
+  b.addBox(ix1 - 0.002, x1 + 0.001, 0, hCeil - 0.020, z0, z0 + 0.022, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(ix1 - 0.002, x1 + 0.001, 0, hCeil - 0.020, z1 - 0.022, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Back finished panel facing Entrance Foyer (-Z, flush at z=1250): matte cream framed in warm oak
+  b.addBox(ix0, ix1, 0, hCeil - 0.020, z0, z0 + tBack, mats.mujiCream);
+  // Top ceiling trim cap & center full-height divider between fridge bay and tall pull-out pantry
+  b.addBox(x0, x1 + 0.001, hCeil - 0.020, hCeil, z0, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(xDiv0, xDiv1, 0, hCeil - 0.020, z0 + tBack, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+
+  // --- OVERHEAD 3-DOOR STORAGE CABINET (Y = 1875..2450 mm, full 896 mm span, facing +Z) ---
+  b.addBox(ix0, xDiv0, yCabBot, yCabBot + 0.018, z0 + tBack, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(xDiv1, ix1, yCabBot, yCabBot + 0.018, z0 + tBack, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Inner cabinet carcass & continuous 45° back-beveled bottom shadow groove
+  b.addBox(ix0, xDiv0, yCabBot + 0.018, hCeil - 0.020, z0 + tBack, z1 - doorT - 0.004, mats.mujiCream);
+  b.addBox(xDiv1, ix1, yCabBot + 0.018, hCeil - 0.020, z0 + tBack, z1 - doorT - 0.004, mats.mujiCream);
+  b.addBox(ix0, xDiv0, yCabBot + 0.018, yCabBot + 0.018 + bevelGap, z1 - doorT - 0.004, z1 - 0.008, mats.bevelShadow, { cast: false });
+  b.addBox(xDiv1, ix1, yCabBot + 0.018, yCabBot + 0.018 + bevelGap, z1 - doorT - 0.004, z1 - 0.008, mats.bevelShadow, { cast: false });
+  const fridgeMidX = (ix0 + xDiv0) * 0.5;
+  const overheadDoors = [
+    [ix0 + 0.002, fridgeMidX - 0.002],
+    [fridgeMidX + 0.002, xDiv0 - 0.002],
+    [xDiv1 + 0.002, ix1 - 0.002],
+  ];
+  for (const [dx0, dx1] of overheadDoors) {
     b.addBox(dx0, dx1, yCabBot + 0.018 + bevelGap, hCeil - 0.022, z1 - doorT, z1, mats.mujiCream);
     b.addBox(dx0, dx1, yCabBot + 0.021, yCabBot + 0.018 + bevelGap, z1 - doorT, z1 - 0.010, mats.mujiCream, { cast: false });
   }
 
-  // Muji 3-Door Japanese Refrigerator recessed inside (600 mm W × 625 mm D × 1830 mm H)
-  // Front doors face +Z (pointing straight toward Kitchen Window WIN_KIT); hinged on left (W_PD_SOLID side)
-  const fx0 = ix0 + 0.010;
-  const fx1 = ix1 - 0.010;
-  const fzBack = z0 + tBack + 0.015;
-  const fzBody = z1 - 0.048;
-  const fzFront = z1 + 0.008; // Door fronts sit slightly proud of housing cheeks on +Z side
+  // --- RIGHT BAY: TALL PULL-OUT PANTRY COLUMN (X = 1712..1930, Y = 0..1875, facing +Z) ---
+  // Full-height handleless matte-cream pull-out front with concealed vertical 45° J-pull along left seam
+  b.addBox(xDiv1, ix1, 0, 0.018, z0 + tBack, z1 - 0.012, mats.mujiOak, { cast: false, tile: 0.6, woodUV: true });
+  b.addBox(xDiv1, ix1, 0.018, yCabBot, z0 + tBack, z1 - doorT - 0.004, mats.mujiCream);
+  b.addBox(xDiv1, xDiv1 + bevelGap, 0.018, yCabBot - 0.003, z1 - doorT - 0.004, z1 - 0.009, mats.bevelShadow, { cast: false });
+  b.addBox(xDiv1 + bevelGap, ix1 - 0.002, 0.018, yCabBot - 0.003, z1 - doorT, z1, mats.mujiCream);
+  b.addBox(xDiv1 + 0.004, xDiv1 + bevelGap, 0.018, yCabBot - 0.003, z1 - doorT, z1 - 0.010, mats.mujiCream, { cast: false });
 
-  // Dark recessed plinth & rear body carcass
+  // --- LEFT BAY: 600 mm 3-DOOR MUJI REFRIGERATOR (X = 1084..1684, D = 650 mm, H = 1830 mm) ---
+  // Front doors face +Z (opening straight toward Kitchen Window WIN_KIT); hinged on left (W_PD_SOLID side)
+  const fx0 = ix0 + 0.010;            // 1084 mm (10 mm ventilation clearance on left)
+  const fx1 = xDiv0 - 0.010;          // 1684 mm (600 mm exact fridge width, 10 mm clearance on right)
+  const fzBack = z0 + tBack + 0.030;  // 1300 mm (30 mm rear ventilation clearance)
+  const fzBody = z1 - 0.048;          // 1902 mm
+  const fzFront = z1 + 0.006;         // 1956 mm (door front sits 6 mm proud of 700 mm housing on +Z side)
+
+  // Dark recessed plinth & matte-white body carcass
   b.addBox(fx0 + 0.015, fx1 - 0.015, 0, 0.036, fzBack + 0.02, fzBody, mats.aluminumFrame, { cast: false });
   b.addBox(fx0, fx1, 0.036, 1.845, fzBack, fzBody, mats.ceramicWhite);
 
@@ -521,12 +546,10 @@ function buildKitchenFridge(parent, mats, hooks) {
   b.addBox(fx0 + 0.06, fx1 - 0.06, 0.890, 0.910, fzFront - 0.004, fzFront + 0.006, mats.brushedSteel, { cast: false });
 
   // Compartment 3: Tall Upper Refrigerator Door (Y = 0.940..1.845, facing +Z)
-  // Hinged on left (X = fx0, against W_PD_SOLID); vertical pull bar on right edge (X = fx1)
+  // Hinged on left (X = fx0, W_PD_SOLID side); brushed-steel vertical pull handle on right edge (X = fx1)
   b.addBox(fx0, fx1, 0.940, 1.845, fzBody, fzFront, mats.ceramicWhite);
-  // Subtle recessed dark-bronze vertical pocket + brushed-steel vertical handle bar on right edge
   b.addBox(fx1 - 0.044, fx1 - 0.018, 1.00, 1.54, fzFront - 0.003, fzFront + 0.004, mats.bevelShadow, { cast: false });
   b.addBox(fx1 - 0.036, fx1 - 0.022, 1.02, 1.52, fzFront + 0.004, fzFront + 0.024, mats.brushedSteel, { cast: false });
-  // Minimalist top/bottom handle standoffs
   b.addBox(fx1 - 0.036, fx1 - 0.022, 1.02, 1.038, fzFront, fzFront + 0.022, mats.brushedSteel, { cast: false });
   b.addBox(fx1 - 0.036, fx1 - 0.022, 1.502, 1.52, fzFront, fzFront + 0.022, mats.brushedSteel, { cast: false });
 

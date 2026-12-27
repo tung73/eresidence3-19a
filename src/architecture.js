@@ -361,9 +361,8 @@ export function buildArchitecture(mats) {
   addWorldUVFloor(root, mm(4225), mm(4985), 0.0002, mm(4215), mm(4290), mats.oakFloor, 1.2);
   addWorldUVFloor(root, mm(100), mm(200), 0.0002, mm(260), mm(1190), mats.oakFloor, 1.2);
 
-  // Flush anodized bronze transition strip framing Open Kitchen tile against foyer & dining oak floor
-  baseBatch.addBox(mm(1050), mm(1962), 0, 0.0025, mm(1238), mm(1262), mats.bronzeFrame, { cast: false });
-  baseBatch.addBox(mm(1938), mm(1962), 0, 0.0025, mm(1262), mm(2800), mats.bronzeFrame, { cast: false });
+  // Flush anodized bronze transition strip framing the exposed 850 mm Open Kitchen walkway (z1950..2800)
+  baseBatch.addBox(mm(1938), mm(1962), 0, 0.0025, mm(1950), mm(2800), mats.bronzeFrame, { cast: false });
 
   // 3. Build Per-Wall Smart Cutaway Assemblies (each wall = 320mm stub + hideable upper 320..2850mm + caps)
   const wallRecords = [];
