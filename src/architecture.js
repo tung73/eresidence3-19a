@@ -78,12 +78,30 @@ function buildWindowIntoBatch(batch, wall, op, mats) {
       const mx = s + (span * i) / panes;
       batch.addBox(mx - 0.018, mx + 0.018, sill + frameT, head - frameT, midDepth - frameD * 0.42, midDepth + frameD * 0.42, mats.aluminumFrame);
     }
-    if (height > 1.25) {
-      const ty = head - 0.42;
-      batch.addBox(s + frameT, e - frameT, ty - 0.016, ty + 0.016, midDepth - frameD * 0.42, midDepth + frameD * 0.42, mats.aluminumFrame);
+    if (op.windowStyle === 'kitchen_exhaust') {
+      const ty = head - 0.38;
+      batch.addBox(s + frameT, e - frameT, ty - 0.020, ty + 0.020, midDepth - frameD * 0.44, midDepth + frameD * 0.44, mats.aluminumFrame);
+      // Lower frosted casement pane + upper clear transom pane
+      batch.addBox(s + frameT, e - frameT, sill + frameT, ty - 0.020, midDepth - 0.008, midDepth + 0.008, mats.glassFrosted, { cast: false, receive: false });
+      batch.addBox(s + frameT, e - frameT, ty + 0.020, head - frameT, midDepth - 0.008, midDepth + 0.008, mats.glassClear, { cast: false, receive: false });
+      // Centered square beige/greige exhaust fan mounted in upper transom pane
+      const fcx = (s + e) * 0.5;
+      const fcy = (ty + 0.020 + head - frameT) * 0.5;
+      const fh = 0.115;
+      batch.addBox(fcx - fh, fcx + fh, fcy - fh, fcy + fh, midDepth - 0.036, midDepth + 0.036, mats.ceramicSand, { cast: false });
+      for (let i = -3; i <= 3; i++) {
+        const ly = fcy + i * 0.026;
+        batch.addBox(fcx - fh + 0.018, fcx + fh - 0.018, ly - 0.004, ly + 0.004, midDepth - 0.040, midDepth - 0.034, mats.bevelShadow, { cast: false });
+      }
+      batch.addBox(s - 0.02, e + 0.02, sill - 0.025, sill + 0.005, wz0 - 0.015, wz1 + 0.015, mats.kitchenCounter, { tile: 0.6 });
+    } else {
+      if (height > 1.25) {
+        const ty = head - 0.42;
+        batch.addBox(s + frameT, e - frameT, ty - 0.016, ty + 0.016, midDepth - frameD * 0.42, midDepth + frameD * 0.42, mats.aluminumFrame);
+      }
+      batch.addBox(s + frameT, e - frameT, sill + frameT, head - frameT, midDepth - 0.008, midDepth + 0.008, glassMat, { cast: false, receive: false });
+      batch.addBox(s - 0.02, e + 0.02, sill - 0.025, sill + 0.005, wz0 - 0.015, wz1 + 0.015, mats.quartzCounter, { tile: 0.6 });
     }
-    batch.addBox(s + frameT, e - frameT, sill + frameT, head - frameT, midDepth - 0.008, midDepth + 0.008, glassMat, { cast: false, receive: false });
-    batch.addBox(s - 0.02, e + 0.02, sill - 0.025, sill + 0.005, wz0 - 0.015, wz1 + 0.015, mats.quartzCounter, { tile: 0.6 });
   } else {
     batch.addBox(midDepth - frameD / 2, midDepth + frameD / 2, sill, sill + frameT, s, e, mats.aluminumFrame);
     batch.addBox(midDepth - frameD / 2, midDepth + frameD / 2, head - frameT, head, s, e, mats.aluminumFrame);
@@ -328,7 +346,7 @@ export function buildArchitecture(mats) {
   // 2. Room Finished Floors (true world-meter UV scale: 1.2m oak -> exact 150mm planks!) & Ceilings
   const floorMatMap = {
     oak: { mat: mats.oakFloor, tile: 1.2 },
-    kitchenTile: { mat: mats.kitchenTile, tile: 1.05 },
+    kitchenTile: { mat: mats.kitchenTile, tile: 1.2 },
     bathTile: { mat: mats.bathTile, tile: 1.0 },
     balconyTile: { mat: mats.balconyTile, tile: 1.0 },
   };
@@ -372,17 +390,17 @@ export function buildArchitecture(mats) {
   const kitH = mm(2450);
   const bathH = mm(2400);
   const WALL_TILE_FACES = {
-    W_KIT_LEFT: [{ x0: mm(302), x1: mm(302), y0: 0, y1: kitH, z0: mm(2150), z1: mm(4425), n: 'x+', mat: mats.kitchenWallTile, tile: 0.72 }],
-    W_KIT_RIGHT: [{ x0: mm(1848), x1: mm(1848), y0: 0, y1: kitH, z0: mm(2800), z1: mm(3825), n: 'x-', mat: mats.kitchenWallTile, tile: 0.72 }],
+    W_KIT_LEFT: [{ x0: mm(302), x1: mm(302), y0: 0, y1: kitH, z0: mm(2150), z1: mm(4425), n: 'x+', mat: mats.kitchenWallTile, tile: 1.15 }],
+    W_KIT_RIGHT: [{ x0: mm(1848), x1: mm(1848), y0: 0, y1: kitH, z0: mm(2800), z1: mm(3825), n: 'x-', mat: mats.kitchenWallTile, tile: 1.15 }],
     W_PD_SOLID: [
-      { x0: mm(1052), x1: mm(1052), y0: 0, y1: kitH, z0: mm(1250), z1: mm(2150), n: 'x+', mat: mats.kitchenWallTile, tile: 0.72 },
-      { x0: mm(300), x1: mm(1050), y0: 0, y1: kitH, z0: mm(2152), z1: mm(2152), n: 'z+', mat: mats.kitchenWallTile, tile: 0.72 },
+      { x0: mm(1052), x1: mm(1052), y0: 0, y1: kitH, z0: mm(1250), z1: mm(2150), n: 'x+', mat: mats.kitchenWallTile, tile: 1.15 },
+      { x0: mm(300), x1: mm(1050), y0: 0, y1: kitH, z0: mm(2152), z1: mm(2152), n: 'z+', mat: mats.kitchenWallTile, tile: 1.15 },
     ],
     W_KIT_BOTTOM: [
-      { x0: mm(300), x1: mm(680), y0: 0, y1: kitH, z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 0.72 },
-      { x0: mm(1480), x1: mm(1700), y0: 0, y1: kitH, z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 0.72 },
-      { x0: mm(680), x1: mm(1480), y0: 0, y1: mm(1080), z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 0.72 },
-      { x0: mm(680), x1: mm(1480), y0: mm(2180), y1: kitH, z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 0.72 },
+      { x0: mm(300), x1: mm(680), y0: 0, y1: kitH, z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 1.15 },
+      { x0: mm(1480), x1: mm(1700), y0: 0, y1: kitH, z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 1.15 },
+      { x0: mm(680), x1: mm(1480), y0: 0, y1: mm(1080), z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 1.15 },
+      { x0: mm(680), x1: mm(1480), y0: mm(2180), y1: kitH, z0: mm(4423), z1: mm(4423), n: 'z-', mat: mats.kitchenWallTile, tile: 1.15 },
     ],
     W_BATH_TOP: [{ x0: mm(1950), x1: mm(4100), y0: 0, y1: bathH, z0: mm(2877), z1: mm(2877), n: 'z+', mat: mats.bathTile, tile: 0.95 }],
     W_BATH_BOTTOM: [

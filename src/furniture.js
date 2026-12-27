@@ -913,9 +913,10 @@ function buildKidsBedroom1(parent, mats, hooks) {
 // ============================================================================
 function buildWetZoneStyling(parent, mats) {
   const b = new MeshBatcher();
-  b.addBox(mm(500), mm(820), 0.852, 0.872, mm(2280), mm(2600), mats.mujiOak, { cast: false, tile: 0.5, woodUV: true });
-  b.addCyl(0.068, 0.082, 0.19, mm(560), 0.945, mm(3680), mats.ceramicWhite, { seg: 14, cast: false });
-  for (const dz of [2400, 2500, 2600]) {
+  // Relocated onto the remaining corner countertop (z=3600..4320) so the emptied developer fridge niche (z=2155..2780) stays 100% clear
+  b.addBox(mm(540), mm(820), 0.852, 0.870, mm(3640), mm(3920), mats.mujiOak, { cast: false, tile: 0.5, woodUV: true });
+  b.addCyl(0.068, 0.082, 0.19, mm(520), 0.945, mm(4160), mats.ceramicWhite, { seg: 14, cast: false });
+  for (const dz of [3660, 3760, 3860]) {
     b.addCyl(0.032, 0.032, 0.095, mm(385), 0.898, mm(dz), mats.ceramicSand, { seg: 10, cast: false });
   }
   addSmallPlant(b, mm(780), 0.852, mm(4310), mats, 0.78, mats.terracottaPot);

@@ -697,19 +697,19 @@ function createContactShadowTexture() {
 export function createMaterials() {
   const oak = createOakFloorTextures();
   const kitchenFloor = createTileTextures({
-    baseHex: '#d4d3ce',
-    groutHex: '#a3a19b',
-    cols: 3, rows: 3,
-    roughBase: 145,
-    veinStrength: 0.08,
+    baseHex: '#b8b2a6',
+    groutHex: '#8f897e',
+    cols: 2, rows: 4,
+    roughBase: 142,
+    veinStrength: 0.14,
     seed: 101,
   });
   const kitchenWall = createTileTextures({
-    baseHex: '#f4f2ed',
-    groutHex: '#d3cfc7',
-    cols: 4, rows: 8,
-    roughBase: 52,
-    veinStrength: 0.04,
+    baseHex: '#cfc9be',
+    groutHex: '#aba498',
+    cols: 2, rows: 4,
+    roughBase: 118,
+    veinStrength: 0.12,
     seed: 102,
   });
   const bathTile = createTileTextures({
@@ -767,16 +767,16 @@ export function createMaterials() {
       roughnessMap: kitchenFloor.roughnessMap,
       normalMap: kitchenFloor.normalMap,
       normalScale: new THREE.Vector2(0.5, 0.5),
-      roughness: 0.58,
+      roughness: 0.56,
       metalness: 0.04,
     }),
     kitchenWallTile: new THREE.MeshStandardMaterial({
       map: kitchenWall.map,
       roughnessMap: kitchenWall.roughnessMap,
       normalMap: kitchenWall.normalMap,
-      normalScale: new THREE.Vector2(0.4, 0.4),
-      roughness: 0.22,
-      metalness: 0.05,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.42,
+      metalness: 0.04,
     }),
     bathTile: new THREE.MeshStandardMaterial({
       map: bathTile.map,
@@ -898,14 +898,29 @@ export function createMaterials() {
 
     // Developer Handover Fittings (Kitchen & Bath)
     cabinetLower: new THREE.MeshStandardMaterial({
-      color: 0xc9bfb2,
-      roughness: 0.4,
-      metalness: 0.04,
+      color: 0x8e867c, // warm brushed taupe-grey handover laminate
+      roughness: 0.34,
+      metalness: 0.18,
+      envMapIntensity: 1.15,
     }),
     cabinetUpper: new THREE.MeshStandardMaterial({
-      color: 0xe6e1d8,
-      roughness: 0.34,
-      metalness: 0.05,
+      color: 0xf4f2ee, // glossy warm white upper cabinets
+      roughness: 0.18,
+      metalness: 0.04,
+      envMapIntensity: 1.25,
+    }),
+    kitchenCounter: new THREE.MeshStandardMaterial({
+      map: quartzMap,
+      color: 0xa49e95, // warm taupe-grey speckled kitchen quartz
+      roughness: 0.24,
+      metalness: 0.08,
+      envMapIntensity: 1.15,
+    }),
+    kitchenBacksplash: new THREE.MeshStandardMaterial({
+      color: 0x3c3a37, // dark charcoal-bronze tempered glass backsplash behind hob
+      roughness: 0.16,
+      metalness: 0.22,
+      envMapIntensity: 1.4,
     }),
     quartzCounter: new THREE.MeshStandardMaterial({
       map: quartzMap,

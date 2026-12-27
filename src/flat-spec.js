@@ -198,11 +198,11 @@ export const WALLS = [
       {
         id: 'WIN_KIT',
         kind: 'window',
-        windowStyle: 'casement',
+        windowStyle: 'kitchen_exhaust',
         along: 'x',
         start: 680, end: 1480,
         sill: 1080, head: 2180,
-        panes: 2,
+        panes: 1,
       },
     ],
   },
