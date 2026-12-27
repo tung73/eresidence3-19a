@@ -243,8 +243,9 @@ function buildMarbleDiningTable(parent, mats) {
 
   const len = mm(950);
   const wid = mm(800);
-  const cx = mm(2950);
-  const cz = mm(2120);
+  // 20 cm farther from the kitchen (X=1950) and close to the bathroom side wall (Z=2800).
+  const cx = mm(3150);
+  const cz = mm(2350);
   const x0 = cx - len * 0.5;
   const x1 = cx + len * 0.5;
   const z0 = cz - wid * 0.5;
