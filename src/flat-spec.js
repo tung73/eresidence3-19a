@@ -15,7 +15,7 @@ export const FLAT_INFO = {
   floor: 19,
   saleableAreaSqFt: 496,
   saleableAreaSqM: 46.1,
-  layout: '2 Bedrooms · Enclosed Kitchen · 1 Bathroom · Combined Balcony & U.P.',
+  layout: '2 Bedrooms · Open Kitchen (glass sliding partition) · 1 Bathroom · Combined Balcony & U.P.',
   orientation: 'South-facing Living Room & Bedrooms',
   ceilingHeightMm: 2850,
   slabThicknessMm: 220,
@@ -63,19 +63,20 @@ export const ROOMS = [
   },
   {
     id: 'kitchen',
-    name: 'Enclosed Kitchen',
-    nameZh: '梗廚',
+    name: 'Open Kitchen',
+    nameZh: '開放式廚房',
     floorType: 'kitchenTile',
     ceilingHeight: 2450,
     bounds: [
-      { x0: 1050, x1: 1850, z0: 1350, z1: 2150 },
-      { x0: 300, x1: 1850, z0: 2150, z1: 3825 },
+      { x0: 1050, x1: 1950, z0: 1350, z1: 2150 },
+      { x0: 300, x1: 1950, z0: 2150, z1: 2800 },
+      { x0: 300, x1: 1850, z0: 2800, z1: 3825 },
       { x0: 300, x1: 1700, z0: 3825, z1: 4425 },
     ],
     labelPos: { x: 1080, z: 3420 },
     dimensionsText: '1550 × 2275 mm + entry',
     areaSqM: 4.08,
-    camera: { pos: [1.45, 1.52, 1.68], target: [0.85, 1.05, 4.15] },
+    camera: { pos: [3.6, 1.52, 1.9], target: [0.9, 1.1, 2.9] },
   },
   {
     id: 'bathroom',
@@ -201,7 +202,10 @@ export const WALLS = [
   { id: 'W_KIT_LEFT', x0: 0, x1: 300, z0: 2050, z1: 4575, type: 'structural', cutawayGroup: 'left' },
 
   // 6. Kitchen right wall (between KIT and DIN/BATH)
-  { id: 'W_KIT_RIGHT', x0: 1850, x1: 1950, z0: 1250, z1: 3825, type: 'partition', cutawayGroup: 'interior' },
+  // OPEN KITCHEN amendment: partition between kitchen and living/dining demolished (z1350..2800).
+  // Stub at the entry corner + bath-side wall (z2800..3825, shared with bathroom) are retained.
+  { id: 'W_KIT_RIGHT_N', x0: 1850, x1: 1950, z0: 1250, z1: 1350, type: 'partition', cutawayGroup: 'interior' },
+  { id: 'W_KIT_RIGHT', x0: 1850, x1: 1950, z0: 2800, z1: 3825, type: 'partition', cutawayGroup: 'interior' },
   // Structural column at bottom-right of Kitchen (250 x 600 mm)
   { id: 'C_KIT_BR', x0: 1700, x1: 1950, z0: 3825, z1: 4425, type: 'column', cutawayGroup: 'interior' },
 

@@ -150,7 +150,7 @@ const CAMERA_PRESETS = {
     ceiling: true,
     wallMode: 'auto',
     fov: 58,
-    info: 'Enclosed Kitchen: L-shaped cabinets, 2-burner hob, window sink & Muji oak/ceramic styling',
+    info: 'Open Kitchen: L-shaped cabinets, hob, window sink, bronze-glass sliding partition to the living room',
   },
   bathroom: {
     label: 'Bathroom',
@@ -849,6 +849,10 @@ flyToPreset('dollhouse', true);
 setDoors(true);
 
 window.__FLAT_19A__ = {
+  setKitchenSlider(open = true) {
+    const leaf = scene.getObjectByName('SliderLeafA');
+    if (leaf) leaf.position.z = open ? leaf.userData.travel : 0;
+  },
   flyToPreset,
   setCeiling,
   setDoors,

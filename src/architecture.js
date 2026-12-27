@@ -371,7 +371,8 @@ export function buildArchitecture(mats) {
   const bathH = mm(2400);
   const WALL_TILE_FACES = {
     W_KIT_LEFT: [{ x0: mm(302), x1: mm(302), y0: 0, y1: kitH, z0: mm(2150), z1: mm(4425), n: 'x+', mat: mats.kitchenWallTile, tile: 0.72 }],
-    W_KIT_RIGHT: [{ x0: mm(1848), x1: mm(1848), y0: 0, y1: kitH, z0: mm(1350), z1: mm(3825), n: 'x-', mat: mats.kitchenWallTile, tile: 0.72 }],
+    W_KIT_RIGHT: [{ x0: mm(1848), x1: mm(1848), y0: 0, y1: kitH, z0: mm(2800), z1: mm(3825), n: 'x-', mat: mats.kitchenWallTile, tile: 0.72 }],
+    W_KIT_RIGHT_N: [{ x0: mm(1848), x1: mm(1848), y0: 0, y1: kitH, z0: mm(1350), z1: mm(1350), n: 'x-', mat: mats.kitchenWallTile, tile: 0.72 }],
     W_PD_SOLID: [
       { x0: mm(1052), x1: mm(1052), y0: 0, y1: kitH, z0: mm(1350), z1: mm(2150), n: 'x+', mat: mats.kitchenWallTile, tile: 0.72 },
       { x0: mm(300), x1: mm(1050), y0: 0, y1: kitH, z0: mm(2152), z1: mm(2152), n: 'z+', mat: mats.kitchenWallTile, tile: 0.72 },
