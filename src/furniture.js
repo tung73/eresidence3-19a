@@ -190,6 +190,32 @@ function addMujiChair(batch, cx, cz, rotY, mats, scale = 1.0, floorY = 0) {
   batch.addOrientedBox(tx(0, sd / 2 - 0.038), floorY + 0.728 * scale, tz(0, sd / 2 - 0.038), (sw - 0.05) * scale, 0.115 * scale, 0.033 * scale, 0, rotY, 0, mats.mujiOak, { tile: 0.65, woodUV: true });
 }
 
+// Narrow low-back Muji dining chair sized to slide fully under the 730 mm table.
+// Seat 340 × 320 mm, overall height 620 mm (clears the 654 mm apron underside).
+function addTuckUnderDiningChair(batch, cx, cz, rotY, mats) {
+  const cos = Math.cos(rotY);
+  const sin = Math.sin(rotY);
+  const tx = (lx, lz) => cx + lx * cos + lz * sin;
+  const tz = (lx, lz) => cz - lx * sin + lz * cos;
+
+  const sw = 0.340;
+  const sd = 0.320;
+  const sh = 0.340;
+  const backH = 0.620;
+  const legR = 0.014;
+
+  batch.addFloorContactShadow(cx - 0.20, cx + 0.20, cz - 0.20, cz + 0.20, 0.0025, mats.contactShadow);
+
+  batch.addCyl(legR, legR * 0.82, sh, tx(-sw / 2 + 0.032, -sd / 2 + 0.032), sh / 2, tz(-sw / 2 + 0.032, -sd / 2 + 0.032), mats.mujiOak, { seg: 8 });
+  batch.addCyl(legR, legR * 0.82, sh, tx(sw / 2 - 0.032, -sd / 2 + 0.032), sh / 2, tz(sw / 2 - 0.032, -sd / 2 + 0.032), mats.mujiOak, { seg: 8 });
+  batch.addCyl(legR, legR * 0.82, backH, tx(-sw / 2 + 0.032, sd / 2 - 0.032), backH / 2, tz(-sw / 2 + 0.032, sd / 2 - 0.032), mats.mujiOak, { seg: 8 });
+  batch.addCyl(legR, legR * 0.82, backH, tx(sw / 2 - 0.032, sd / 2 - 0.032), backH / 2, tz(sw / 2 - 0.032, sd / 2 - 0.032), mats.mujiOak, { seg: 8 });
+
+  batch.addOrientedBox(tx(0, 0), sh - 0.012, tz(0, 0), sw, 0.024, sd, 0, rotY, 0, mats.mujiOak, { tile: 0.65, woodUV: true });
+  batch.addOrientedBox(tx(0, -0.002), sh + 0.014, tz(0, -0.002), sw - 0.028, 0.028, sd - 0.030, 0, rotY, 0, mats.linenOatmeal, { tile: 0.5 });
+  batch.addOrientedBox(tx(0, sd / 2 - 0.030), backH - 0.048, tz(0, sd / 2 - 0.030), sw - 0.046, 0.088, 0.028, 0, rotY, 0, mats.mujiOak, { tile: 0.65, woodUV: true });
+}
+
 function roundedRectShape(width, depth, radius) {
   const hw = width * 0.5;
   const hd = depth * 0.5;
@@ -534,10 +560,10 @@ function buildFoyerAndDining(parent, mats, hooks) {
   b.flush(parent, 'FoyerAndDining');
   buildMarbleDiningTable(parent, mats);
 
-  // Two compact Muji oak dining chairs on the open living/foyer side of the table.
+  // Two narrow Muji dining chairs tucked fully under the table on the open side.
   const chairBatch = new MeshBatcher();
-  addMujiChair(chairBatch, mm(2920), mm(1765), Math.PI, mats, 0.90);
-  addMujiChair(chairBatch, mm(3380), mm(1765), Math.PI, mats, 0.90);
+  addTuckUnderDiningChair(chairBatch, mm(2960), mm(2140), Math.PI, mats);
+  addTuckUnderDiningChair(chairBatch, mm(3340), mm(2140), Math.PI, mats);
   chairBatch.flush(parent, 'DiningChairs');
 
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
