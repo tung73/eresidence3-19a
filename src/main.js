@@ -132,7 +132,7 @@ const CAMERA_PRESETS = {
     ceiling: true,
     wallMode: 'auto',
     fov: 56,
-    info: 'Living & Dining: Oatmeal sofa + custom entry cabinet · 800 × 950 mm marble dining table · slatted oak TV wall',
+    info: 'Living & Dining: Oatmeal sofa + custom entry cabinet · 800 × 950 mm marble dining table with 2 Muji chairs · slatted oak TV wall',
   },
   balcony: {
     label: 'Balcony',

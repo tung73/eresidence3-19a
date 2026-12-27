@@ -235,17 +235,19 @@ function addRoundedSlab(parent, cx, y0, cz, width, thickness, depth, radius, mat
 }
 
 // Light-oak dining table with marble top, thick square legs, and rounded corners.
-// Plan size: 950 × 800 mm.
+// Plan size: 950 × 800 mm, rotated so the 800 mm short side faces the side wall.
 function buildMarbleDiningTable(parent, mats) {
   const g = new THREE.Group();
   g.name = 'DiningTable_MarbleOak';
   g.userData.isFurniture = true;
 
-  const len = mm(950);
-  const wid = mm(800);
-  // 20 cm farther from the kitchen (X=1950) and close to the bathroom side wall (Z=2800).
-  const cx = mm(3150);
-  const cz = mm(2350);
+  const len = mm(800);
+  const wid = mm(950);
+  // Short side close to the bathroom side wall (Z=2800); long axis runs away from the wall.
+  // 10 mm gap to the wall face so the table does not overlap the partition.
+  // Moved 150 mm farther from the kitchen (kitchen threshold X=1950).
+  const cx = mm(3300);
+  const cz = mm(2315);
   const x0 = cx - len * 0.5;
   const x1 = cx + len * 0.5;
   const z0 = cz - wid * 0.5;
@@ -509,7 +511,7 @@ function buildReferenceCabinet(parent, mats, hooks) {
 }
 
 // ============================================================================
-// 2. ENTRANCE FOYER & DINING ROOM (800 × 950 mm MARBLE DINING TABLE)
+// 2. ENTRANCE FOYER & DINING ROOM (800 × 950 mm MARBLE DINING TABLE, SHORT SIDE TO WALL)
 // ============================================================================
 function buildFoyerAndDining(parent, mats, hooks) {
   const b = new MeshBatcher();
@@ -533,6 +535,14 @@ function buildFoyerAndDining(parent, mats, hooks) {
 
   b.flush(parent, 'FoyerAndDining');
   buildMarbleDiningTable(parent, mats);
+
+  // One normal small Muji dining chair on each long side of the table.
+  // Table long sides: X = 2900 mm (kitchen) and X = 3700 mm (living).
+  // Chairs pulled up so the front of each seat sits just under the table edge.
+  const chairBatch = new MeshBatcher();
+  addMujiChair(chairBatch, mm(2791), mm(2315), -Math.PI / 2, mats, 0.90);
+  addMujiChair(chairBatch, mm(3809), mm(2315), Math.PI / 2, mats, 0.90);
+  chairBatch.flush(parent, 'DiningChairs');
 
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
   const art1 = makeFramedArtGroup(mm(2660), 1.56, mm(2794), 0.46, 0.58, 'z-', 'arch', mats);
