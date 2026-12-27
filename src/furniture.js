@@ -534,6 +534,12 @@ function buildFoyerAndDining(parent, mats, hooks) {
   b.flush(parent, 'FoyerAndDining');
   buildMarbleDiningTable(parent, mats);
 
+  // Two compact Muji oak dining chairs on the open living/foyer side of the table.
+  const chairBatch = new MeshBatcher();
+  addMujiChair(chairBatch, mm(2920), mm(1765), Math.PI, mats, 0.90);
+  addMujiChair(chairBatch, mm(3380), mm(1765), Math.PI, mats, 0.90);
+  chairBatch.flush(parent, 'DiningChairs');
+
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
   const art1 = makeFramedArtGroup(mm(2660), 1.56, mm(2794), 0.46, 0.58, 'z-', 'arch', mats);
   const art2 = makeFramedArtGroup(mm(3260), 1.56, mm(2794), 0.46, 0.58, 'z-', 'botanical', mats);
