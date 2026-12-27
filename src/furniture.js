@@ -1031,9 +1031,9 @@ function buildWetZoneStyling(parent, mats) {
 }
 
 // ============================================================================
-// 6b. 1.0 m OVEN CABINET & STANDALONE 焗爐 IN EMPTIED DEVELOPER FRIDGE NICHE
+// 6b. 90 cm OVEN CABINET & STANDALONE 焗爐 IN EMPTIED DEVELOPER FRIDGE NICHE
 //     Fits snugly inside Z = 2155..2760, X = 305..950 (below 1.72 m overhead cab)
-//     1000 mm H taupe-grey cabinet + quartz top + 500×420×360 mm standalone oven
+//     900 mm H taupe-grey cabinet + quartz top + 500×420×360 mm standalone oven
 // ============================================================================
 function buildKitchenOvenCabinet(parent, mats, hooks) {
   const g = new THREE.Group();
@@ -1044,7 +1044,7 @@ function buildKitchenOvenCabinet(parent, mats, hooks) {
   const cx0 = mm(308), cx1 = mm(945); // 637 mm depth (flush with adjacent counter & gable)
   const cz0 = mm(2158), cz1 = mm(2756); // 598 mm width (snug inside 605 mm niche)
   const czMid = (cz0 + cz1) * 0.5;
-  const hCab = 1.000;                 // Exact 1.0 m finished cabinet height
+  const hCab = 0.900;                 // Exact 90 cm finished cabinet height
   const topT = 0.036;                 // 36 mm warm grey-taupe quartz top
   const kickH = 0.088;                // 88 mm recessed kickplate matching handover base run
 
@@ -1055,26 +1055,26 @@ function buildKitchenOvenCabinet(parent, mats, hooks) {
   b.addBox(cx0, cx1 - 0.036, 0, kickH, cz0, cz1, mats.aluminumFrame);
   b.addBox(cx0, cx1 - 0.022, kickH, hCab - topT, cz0, cz1, mats.cabinetLower);
 
-  // Lower 2-door storage cupboard (Y = 0.092..0.758, facing +X)
-  b.addBox(cx1 - 0.020, cx1, kickH + 0.004, 0.758, cz0 + 0.002, czMid - 0.002, mats.cabinetLower);
-  b.addBox(cx1 - 0.020, cx1, kickH + 0.004, 0.758, czMid + 0.002, cz1 - 0.002, mats.cabinetLower);
+  // Lower 2-door storage cupboard (Y = 0.092..0.658, facing +X)
+  b.addBox(cx1 - 0.020, cx1, kickH + 0.004, 0.658, cz0 + 0.002, czMid - 0.002, mats.cabinetLower);
+  b.addBox(cx1 - 0.020, cx1, kickH + 0.004, 0.658, czMid + 0.002, cz1 - 0.002, mats.cabinetLower);
   // Dark reveal gap & slim brushed-aluminum pull rail between lower doors and upper drawer
-  b.addBox(cx1 - 0.022, cx1 - 0.006, 0.758, 0.770, cz0 + 0.002, cz1 - 0.002, mats.aluminumFrame, { cast: false });
-  b.addBox(cx1 - 0.002, cx1 + 0.005, 0.742, 0.756, cz0 + 0.012, cz1 - 0.012, mats.aluminumFrame, { cast: false });
+  b.addBox(cx1 - 0.022, cx1 - 0.006, 0.658, 0.670, cz0 + 0.002, cz1 - 0.002, mats.aluminumFrame, { cast: false });
+  b.addBox(cx1 - 0.002, cx1 + 0.005, 0.642, 0.656, cz0 + 0.012, cz1 - 0.012, mats.aluminumFrame, { cast: false });
 
-  // Upper full-width pull-out utility drawer (Y = 0.770..0.960, facing +X)
-  b.addBox(cx1 - 0.020, cx1, 0.770, hCab - topT - 0.004, cz0 + 0.002, cz1 - 0.002, mats.cabinetLower);
+  // Upper full-width pull-out utility drawer (Y = 0.670..0.860, facing +X)
+  b.addBox(cx1 - 0.020, cx1, 0.670, hCab - topT - 0.004, cz0 + 0.002, cz1 - 0.002, mats.cabinetLower);
   b.addBox(cx1 - 0.002, cx1 + 0.005, hCab - topT - 0.022, hCab - topT - 0.008, cz0 + 0.012, cz1 - 0.012, mats.aluminumFrame, { cast: false });
 
-  // Warm taupe-grey speckled quartz top slab (Y = 0.964..1.000)
+  // Warm taupe-grey speckled quartz top slab (Y = 0.864..0.900)
   b.addBox(cx0 - 0.002, cx1 + 0.008, hCab - topT, hCab, cz0 - 0.002, cz1 + 0.002, mats.kitchenCounter, { tile: 0.7 });
 
-  // --- STANDALONE 焗爐 (COUNTERTOP ELECTRIC / STEAM OVEN) ON TOP (Y = 1.000..1.360) ---
-  // 500 mm W × 420 mm D × 360 mm H — leaves 152 mm rear clearance & 360 mm top heat clearance
+  // --- STANDALONE 焗爐 (COUNTERTOP ELECTRIC / STEAM OVEN) ON TOP (Y = 0.900..1.260) ---
+  // 500 mm W × 420 mm D × 360 mm H — leaves 152 mm rear clearance & 460 mm top heat clearance
   const ox0 = mm(460), ox1 = mm(880);
   const oz0 = mm(2208), oz1 = mm(2708);
   const oy0 = hCab + 0.016;           // Body bottom above 16 mm rubber feet
-  const oy1 = hCab + 0.360;           // 1360 mm top (360 mm below 1720 mm overhead cabinet)
+  const oy1 = hCab + 0.360;           // 1260 mm top (460 mm below 1720 mm overhead cabinet)
 
   // 4 low feet + matte charcoal-black oven housing
   for (const [fx, fz] of [[ox0 + 0.04, oz0 + 0.04], [ox1 - 0.04, oz0 + 0.04], [ox0 + 0.04, oz1 - 0.04], [ox1 - 0.04, oz1 - 0.04]]) {

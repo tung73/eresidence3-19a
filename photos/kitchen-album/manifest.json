@@ -4,7 +4,7 @@
     "slug": "plan_kitchen_dining",
     "zone": "Plan & Dollhouse",
     "title": "Kitchen & Dining Floor Plan (mm)",
-    "caption": "Top-down architectural plan of the 100% open kitchen, 896 × 700 mm fridge/pantry cabinet, 1.0 m oven niche, open oak dining floor & 1600 mm entry cabinet.",
+    "caption": "Top-down architectural plan of the 100% open kitchen, 896 × 700 mm fridge/pantry cabinet, 90 cm oven niche, marble dining table & 1600 mm entry cabinet.",
     "cleanFile": "01_plan_kitchen_dining_clean.jpg",
     "dimsFile": "01_plan_kitchen_dining_dims.jpg",
     "footerSpec": "Open Entry 850 mm · Fridge/Pantry 896×700 mm · Oven Cab 598×637 mm · Entry Cab 1600×400 mm"
@@ -14,20 +14,20 @@
     "slug": "dollhouse_kitchen_dining",
     "zone": "Plan & Dollhouse",
     "title": "3D Dollhouse Cutaway · Kitchen & Dining",
-    "caption": "Elevated 3/4 view from the living side showing the open kitchen, 896 × 700 mm fridge/pantry cabinet, 1.0 m oven niche, washer/hob & open oak dining floor.",
+    "caption": "Elevated 3/4 view from the living side showing the open kitchen, 896 × 700 mm fridge/pantry cabinet, 90 cm oven niche, washer/hob & marble dining table.",
     "cleanFile": "02_dollhouse_kitchen_dining_clean.jpg",
     "dimsFile": "02_dollhouse_kitchen_dining_dims.jpg",
-    "footerSpec": "Fridge/Pantry 896×700×2450 mm · Open Entry 850 mm · Oven Cab 598×637×1000 mm · Open Oak Dining Floor"
+    "footerSpec": "Fridge/Pantry 896×700×2450 mm · Open Entry 850 mm · Oven Cab 598×637×900 mm · Marble Dining Table"
   },
   {
     "id": "03",
     "slug": "open_kitchen_hero",
     "zone": "Open Kitchen",
     "title": "Open Kitchen Hero · 850 mm Threshold",
-    "caption": "Standing at the open kitchen threshold: 1.0 m cabinet + standalone 焗爐 in niche, front-load washer under 2-burner hob, dark glass splashback & built-in 600 mm fridge.",
+    "caption": "Standing at the open kitchen threshold: 90 cm cabinet + standalone 焗爐 in niche, front-load washer under 2-burner hob, dark glass splashback & built-in 600 mm fridge.",
     "cleanFile": "03_open_kitchen_hero_clean.jpg",
     "dimsFile": "03_open_kitchen_hero_dims.jpg",
-    "footerSpec": "Oven Cab 598×637×1000 mm · Oven 500×420×360 mm · Top Clear 360 mm · Washer 607 mm · Counter 850 mm H"
+    "footerSpec": "Oven Cab 598×637×900 mm · Oven 500×420×360 mm · Top Clear 460 mm · Washer 607 mm · Counter 850 mm H"
   },
   {
     "id": "04",
@@ -53,18 +53,18 @@
     "id": "06",
     "slug": "oven_niche_closeup",
     "zone": "Oven Niche",
-    "title": "1.0 m Oven Cabinet & Standalone 焗爐 Close-Up",
-    "caption": "Detail view of the emptied developer fridge niche retrofitted with a 1000 mm taupe-grey quartz cabinet and 500 × 420 × 360 mm standalone electric/steam oven.",
+    "title": "90 cm Oven Cabinet & Standalone 焗爐 Close-Up",
+    "caption": "Detail view of the emptied developer fridge niche retrofitted with a 900 mm taupe-grey quartz cabinet and 500 × 420 × 360 mm standalone electric/steam oven.",
     "cleanFile": "06_oven_niche_closeup_clean.jpg",
     "dimsFile": "06_oven_niche_closeup_dims.jpg",
-    "footerSpec": "Niche 605×645 mm · Cabinet 598×637×1000 mm (36 mm Quartz) · Oven 500×420×360 mm · Top Clear 360 mm"
+    "footerSpec": "Niche 605×645 mm · Cabinet 598×637×900 mm (36 mm Quartz) · Oven 500×420×360 mm · Top Clear 460 mm"
   },
   {
     "id": "07",
     "slug": "living_to_open_kitchen",
     "zone": "Open Dining & Entry",
     "title": "Open Dining Zone → Kitchen Sightline",
-    "caption": "Looking from the living room across the open oak floor (dining set removed): flush 700 mm fridge cabinet side aligned under the 2450 mm bulkhead & 850 mm bronze threshold.",
+    "caption": "Looking from the living room across the oak dining floor and marble table: flush 700 mm fridge cabinet side aligned under the 2450 mm bulkhead & 850 mm bronze threshold.",
     "cleanFile": "07_living_to_open_kitchen_clean.jpg",
     "dimsFile": "07_living_to_open_kitchen_dims.jpg",
     "footerSpec": "Open Entry 850 mm · Cabinet Depth 700 mm · Kitchen Ceiling 2450 mm · Living Ceiling 2850 mm (400 mm Bulkhead)"
