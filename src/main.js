@@ -132,7 +132,7 @@ const CAMERA_PRESETS = {
     ceiling: true,
     wallMode: 'auto',
     fov: 56,
-    info: 'Living & Dining: Oatmeal sofa + Muji cabinet along top wall · Dining set + slatted oak TV wall opposite',
+    info: 'Living Room: Oatmeal sofa + custom entry cabinet along top wall · Open floor + slatted oak TV wall opposite',
   },
   balcony: {
     label: 'Balcony',
@@ -145,12 +145,12 @@ const CAMERA_PRESETS = {
   },
   kitchen: {
     label: 'Open Kitchen',
-    pos: toWorld(1.82, 1.48, 1.58),
-    target: toWorld(1.10, 1.06, 3.35),
+    pos: toWorld(2.08, 1.48, 2.38),
+    target: toWorld(1.02, 1.08, 2.50),
     ceiling: true,
     wallMode: 'auto',
-    fov: 64,
-    info: 'Open Kitchen: Fully open layout with L-shaped cabinets, 2-burner hob, window sink & flush bronze floor transition',
+    fov: 68,
+    info: 'Open Kitchen: Built-in Muji 3-door fridge (doors facing kitchen window), L-shaped cabinets, 2-burner hob & window sink',
   },
   bathroom: {
     label: 'Bathroom',

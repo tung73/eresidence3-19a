@@ -418,7 +418,7 @@ function buildReferenceCabinet(parent, mats, hooks) {
 }
 
 // ============================================================================
-// 2. ENTRANCE FOYER & DINING ROOM (DINING ON BATHROOM WALL W_BATH_TOP)
+// 2. ENTRANCE FOYER & OPEN TRANSITION ZONE (DINING SET REMOVED)
 // ============================================================================
 function buildFoyerAndDining(parent, mats, hooks) {
   const b = new MeshBatcher();
@@ -440,36 +440,6 @@ function buildFoyerAndDining(parent, mats, hooks) {
   parent.add(foyerWallGroup);
   hooks.attachToWall('W_TOP_MAIN', foyerWallGroup);
 
-  // Dining Set along W_BATH_TOP (X = 2300..3600, Z = 1750..2490)
-  const tx0 = mm(2300), tx1 = mm(3600);
-  const tz0 = mm(1750), tz1 = mm(2490);
-  const tH = 0.73;
-  b.addFloorContactShadow(tx0 - 0.06, tx1 + 0.06, tz0 - 0.06, tz1 + 0.28, 0.0025, mats.contactShadow);
-  b.addBox(tx0, tx1, tH - 0.032, tH, tz0, tz1, mats.mujiOak, { tile: 0.85, woodUV: true });
-  b.addBox(tx0 + 0.06, tx1 - 0.06, tH - 0.085, tH - 0.032, tz0 + 0.06, tz1 - 0.06, mats.mujiOakDark, { tile: 0.75, woodUV: true });
-  for (const [lx, lz] of [[tx0 + 0.07, tz0 + 0.07], [tx1 - 0.07, tz0 + 0.07], [tx0 + 0.07, tz1 - 0.07], [tx1 - 0.07, tz1 - 0.07]]) {
-    b.addCyl(0.026, 0.018, tH - 0.032, lx, (tH - 0.032) / 2, lz, mats.mujiOak, { seg: 10 });
-  }
-  b.addBox(mm(2810), mm(3130), tH, tH + 0.015, mm(2020), mm(2220), mats.mujiOakDark, { cast: false, tile: 0.5, woodUV: true });
-  b.addCyl(0.055, 0.065, 0.095, mm(2920), tH + 0.06, mm(2120), mats.ceramicSand, { seg: 12, cast: false });
-  b.addCyl(0.028, 0.024, 0.055, mm(3050), tH + 0.04, mm(2090), mats.ceramicWhite, { seg: 10, cast: false });
-  b.addCyl(0.028, 0.024, 0.055, mm(3050), tH + 0.04, mm(2160), mats.ceramicWhite, { seg: 10, cast: false });
-
-  // Dining Bench along W_BATH_TOP
-  b.addBox(mm(2400), mm(3500), 0.41, 0.445, mm(2460), mm(2750), mats.mujiOak, { tile: 0.75, woodUV: true });
-  b.addBox(mm(2420), mm(3480), 0.445, 0.47, mm(2475), mm(2735), mats.linenOatmeal, { tile: 0.5 });
-  for (const lx of [mm(2470), mm(3430)]) {
-    b.addBox(lx - 0.02, lx + 0.02, 0, 0.41, mm(2495), mm(2530), mats.mujiOak, { tile: 0.6, woodUV: true });
-    b.addBox(lx - 0.02, lx + 0.02, 0, 0.41, mm(2680), mm(2715), mats.mujiOak, { tile: 0.6, woodUV: true });
-  }
-  addMujiChair(b, mm(2680), mm(1560), Math.PI, mats);
-  addMujiChair(b, mm(3240), mm(1560), Math.PI, mats);
-
-  // Hanging Linen Pendant Lamp
-  b.addCyl(0.005, 0.005, 0.78, mm(2950), 2.46, mm(2120), mats.aluminumFrame, { seg: 6, cast: false });
-  b.addCyl(0.12, 0.21, 0.18, mm(2950), 2.02, mm(2120), mats.lampShade, { seg: 20, cast: false });
-  b.addCyl(0.045, 0.045, 0.04, mm(2950), 2.13, mm(2120), mats.mujiOak, { seg: 12, cast: false });
-
   b.flush(parent, 'FoyerAndDining');
 
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
@@ -478,6 +448,91 @@ function buildFoyerAndDining(parent, mats, hooks) {
   parent.add(art1, art2);
   hooks.attachToWall('W_BATH_TOP', art1);
   hooks.attachToWall('W_BATH_TOP', art2);
+}
+
+// ============================================================================
+// 2b. OPEN KITCHEN BUILT-IN FRIDGE HOUSING & 3-DOOR REFRIGERATOR
+//     Tucked beside W_PD_SOLID (X = 1054..1700, Z = 1262..1920, H = 2450 mm)
+//     Fridge front & doors face +Z (opening directly toward Kitchen Window WIN_KIT)
+// ============================================================================
+function buildKitchenFridge(parent, mats, hooks) {
+  const g = new THREE.Group();
+  g.name = 'KitchenFridgeUnit';
+  g.userData.isFurniture = true;
+  const b = new MeshBatcher();
+
+  const x0 = mm(1054), x1 = mm(1700); // 646 mm total housing width
+  const z0 = mm(1262), z1 = mm(1920); // 658 mm depth; front faces +Z toward WIN_KIT
+  const hCeil = 2.450;                // Flush to 2450 mm Open Kitchen ceiling
+  const yCabBot = 1.875;              // Overhead storage cabinet starts at 1875 mm
+  const tSide = 0.022;                // Outer oak/cream carcass cheek thickness
+  const tBack = 0.022;                // Finished foyer-facing back panel thickness
+
+  // Grounding contact shadow under fridge & surround
+  b.addFloorContactShadow(x0 - 0.02, x1 + 0.04, z0 - 0.02, z1 + 0.08, 0.0025, mats.contactShadow);
+
+  // Full-height Muji oak & matte-cream housing surround (clean finish toward Foyer -Z & Living +X)
+  // Left liner against W_PD_SOLID tiles
+  b.addBox(x0, x0 + tSide, 0, hCeil, z0, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Right cheek facing Living room (+X): matte cream outer panel with warm oak front/back trim stiles
+  b.addBox(x1 - tSide, x1, 0, hCeil, z0 + 0.02, z1 - 0.02, mats.mujiCream);
+  b.addBox(x1 - tSide - 0.002, x1 + 0.001, 0, hCeil, z0, z0 + 0.022, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(x1 - tSide - 0.002, x1 + 0.001, 0, hCeil, z1 - 0.022, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  // Back panel facing Entrance Foyer (-Z): crisp flush matte cream framed in oak
+  b.addBox(x0 + tSide, x1 - tSide, 0, hCeil, z0, z0 + tBack, mats.mujiCream);
+  b.addBox(x0, x1, hCeil - 0.020, hCeil, z0, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+
+  // Overhead 2-door storage cabinet above fridge (Y = 1875..2450 mm, facing +Z toward kitchen window)
+  const doorT = 0.020;
+  const bevelGap = 0.016;
+  const ix0 = x0 + tSide;
+  const ix1 = x1 - tSide;
+  const midX = (ix0 + ix1) * 0.5;
+  b.addBox(ix0, ix1, yCabBot, yCabBot + 0.018, z0 + tBack, z1, mats.mujiOak, { tile: 0.7, woodUV: true });
+  b.addBox(ix0, ix1, yCabBot + 0.018, hCeil - 0.020, z0 + tBack, z1 - doorT - 0.004, mats.mujiCream);
+  b.addBox(ix0, ix1, yCabBot + 0.018, yCabBot + 0.018 + bevelGap, z1 - doorT - 0.004, z1 - 0.008, mats.bevelShadow, { cast: false });
+  for (const [dx0, dx1] of [[ix0 + 0.002, midX - 0.002], [midX + 0.002, ix1 - 0.002]]) {
+    b.addBox(dx0, dx1, yCabBot + 0.018 + bevelGap, hCeil - 0.022, z1 - doorT, z1, mats.mujiCream);
+    b.addBox(dx0, dx1, yCabBot + 0.021, yCabBot + 0.018 + bevelGap, z1 - doorT, z1 - 0.010, mats.mujiCream, { cast: false });
+  }
+
+  // Muji 3-Door Japanese Refrigerator recessed inside (600 mm W × 625 mm D × 1830 mm H)
+  // Front doors face +Z (pointing straight toward Kitchen Window WIN_KIT); hinged on left (W_PD_SOLID side)
+  const fx0 = ix0 + 0.010;
+  const fx1 = ix1 - 0.010;
+  const fzBack = z0 + tBack + 0.015;
+  const fzBody = z1 - 0.048;
+  const fzFront = z1 + 0.008; // Door fronts sit slightly proud of housing cheeks on +Z side
+
+  // Dark recessed plinth & rear body carcass
+  b.addBox(fx0 + 0.015, fx1 - 0.015, 0, 0.036, fzBack + 0.02, fzBody, mats.aluminumFrame, { cast: false });
+  b.addBox(fx0, fx1, 0.036, 1.845, fzBack, fzBody, mats.ceramicWhite);
+
+  // Dark horizontal reveal shadow gaps between the 3 fridge compartments
+  b.addBox(fx0 + 0.004, fx1 - 0.004, 0.540, 0.562, fzBody, fzFront - 0.014, mats.aluminumFrame, { cast: false });
+  b.addBox(fx0 + 0.004, fx1 - 0.004, 0.918, 0.940, fzBody, fzFront - 0.014, mats.aluminumFrame, { cast: false });
+
+  // Compartment 1: Bottom Freezer Drawer (Y = 0.038..0.540, facing +Z)
+  b.addBox(fx0, fx1, 0.038, 0.540, fzBody, fzFront, mats.ceramicWhite);
+  b.addBox(fx0 + 0.06, fx1 - 0.06, 0.512, 0.532, fzFront - 0.004, fzFront + 0.006, mats.brushedSteel, { cast: false });
+
+  // Compartment 2: Middle Vegetable Drawer (Y = 0.562..0.918, facing +Z)
+  b.addBox(fx0, fx1, 0.562, 0.918, fzBody, fzFront, mats.ceramicWhite);
+  b.addBox(fx0 + 0.06, fx1 - 0.06, 0.890, 0.910, fzFront - 0.004, fzFront + 0.006, mats.brushedSteel, { cast: false });
+
+  // Compartment 3: Tall Upper Refrigerator Door (Y = 0.940..1.845, facing +Z)
+  // Hinged on left (X = fx0, against W_PD_SOLID); vertical pull bar on right edge (X = fx1)
+  b.addBox(fx0, fx1, 0.940, 1.845, fzBody, fzFront, mats.ceramicWhite);
+  // Subtle recessed dark-bronze vertical pocket + brushed-steel vertical handle bar on right edge
+  b.addBox(fx1 - 0.044, fx1 - 0.018, 1.00, 1.54, fzFront - 0.003, fzFront + 0.004, mats.bevelShadow, { cast: false });
+  b.addBox(fx1 - 0.036, fx1 - 0.022, 1.02, 1.52, fzFront + 0.004, fzFront + 0.024, mats.brushedSteel, { cast: false });
+  // Minimalist top/bottom handle standoffs
+  b.addBox(fx1 - 0.036, fx1 - 0.022, 1.02, 1.038, fzFront, fzFront + 0.022, mats.brushedSteel, { cast: false });
+  b.addBox(fx1 - 0.036, fx1 - 0.022, 1.502, 1.52, fzFront, fzFront + 0.022, mats.brushedSteel, { cast: false });
+
+  b.flush(g, 'KitchenFridgeUnit');
+  parent.add(g);
+  hooks.attachToWall('W_PD_SOLID', g);
 }
 
 // ============================================================================
@@ -863,6 +918,7 @@ export function buildFurnitureLayer(mats, styleId = 'muji_family', hooks = {}) {
 
   buildReferenceCabinet(group, mats, safeHooks);
   buildFoyerAndDining(group, mats, safeHooks);
+  buildKitchenFridge(group, mats, safeHooks);
   buildLivingAndBalcony(group, mats, safeHooks);
   buildMasterBedroom(group, mats, safeHooks);
   buildKidsBedroom1(group, mats, safeHooks);
