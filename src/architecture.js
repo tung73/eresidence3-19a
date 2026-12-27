@@ -359,8 +359,11 @@ export function buildArchitecture(mats) {
   addWorldUVFloor(root, mm(4100), mm(4175), 0.0002, mm(2940), mm(3640), mats.bathTile, 1.0);
   addWorldUVFloor(root, mm(5075), mm(5150), 0.0002, mm(2940), mm(3700), mats.oakFloor, 1.2);
   addWorldUVFloor(root, mm(4225), mm(4985), 0.0002, mm(4215), mm(4290), mats.oakFloor, 1.2);
-  addWorldUVFloor(root, mm(1090), mm(1810), 0.0002, mm(1250), mm(1350), mats.kitchenTile, 1.05);
   addWorldUVFloor(root, mm(100), mm(200), 0.0002, mm(260), mm(1190), mats.oakFloor, 1.2);
+
+  // Flush anodized bronze transition strip framing Open Kitchen tile against foyer & dining oak floor
+  baseBatch.addBox(mm(1050), mm(1962), 0, 0.0025, mm(1238), mm(1262), mats.bronzeFrame, { cast: false });
+  baseBatch.addBox(mm(1938), mm(1962), 0, 0.0025, mm(1262), mm(2800), mats.bronzeFrame, { cast: false });
 
   // 3. Build Per-Wall Smart Cutaway Assemblies (each wall = 320mm stub + hideable upper 320..2850mm + caps)
   const wallRecords = [];
@@ -372,9 +375,8 @@ export function buildArchitecture(mats) {
   const WALL_TILE_FACES = {
     W_KIT_LEFT: [{ x0: mm(302), x1: mm(302), y0: 0, y1: kitH, z0: mm(2150), z1: mm(4425), n: 'x+', mat: mats.kitchenWallTile, tile: 0.72 }],
     W_KIT_RIGHT: [{ x0: mm(1848), x1: mm(1848), y0: 0, y1: kitH, z0: mm(2800), z1: mm(3825), n: 'x-', mat: mats.kitchenWallTile, tile: 0.72 }],
-    W_KIT_RIGHT_N: [{ x0: mm(1848), x1: mm(1848), y0: 0, y1: kitH, z0: mm(1350), z1: mm(1350), n: 'x-', mat: mats.kitchenWallTile, tile: 0.72 }],
     W_PD_SOLID: [
-      { x0: mm(1052), x1: mm(1052), y0: 0, y1: kitH, z0: mm(1350), z1: mm(2150), n: 'x+', mat: mats.kitchenWallTile, tile: 0.72 },
+      { x0: mm(1052), x1: mm(1052), y0: 0, y1: kitH, z0: mm(1250), z1: mm(2150), n: 'x+', mat: mats.kitchenWallTile, tile: 0.72 },
       { x0: mm(300), x1: mm(1050), y0: 0, y1: kitH, z0: mm(2152), z1: mm(2152), n: 'z+', mat: mats.kitchenWallTile, tile: 0.72 },
     ],
     W_KIT_BOTTOM: [

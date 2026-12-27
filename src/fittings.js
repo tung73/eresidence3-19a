@@ -15,7 +15,7 @@ export function buildHandoverFittings(mats, attachToWall = () => {}) {
   const indoorLights = [];
 
   // =========================================================================
-  // 1. ENCLOSED KITCHEN (lower base batch + wall-hung upper batch)
+  // 1. OPEN KITCHEN (lower base batch + wall-hung upper batch)
   // =========================================================================
   const kitLower = new MeshBatcher();
   const kitUpperGroup = new THREE.Group();
@@ -122,42 +122,6 @@ export function buildHandoverFittings(mats, attachToWall = () => {}) {
   mirB.flush(mirrorGroup, 'BathMirrorCab');
   group.add(mirrorGroup);
   attachToWall('W_BATH_RIGHT', mirrorGroup);
-
-  // =========================================================================
-  // 2b. OPEN-KITCHEN SLIDING PARTITION (replaces demolished W_KIT_RIGHT, z1350..2800)
-  //     Two smoked-bronze glass leaves on a ceiling-hung track; parked open by default.
-  // =========================================================================
-  const slideGroup = new THREE.Group();
-  slideGroup.name = 'KitchenSlidingPartition';
-  {
-    const tb = new MeshBatcher();
-    tb.addBox(mm(1860), mm(1940), 2.39, 2.45, mm(1350), mm(2800), mats.bronzeFrame, { cast: false });
-    tb.addBox(mm(1860), mm(1940), 0, 0.012, mm(1350), mm(2800), mats.bronzeFrame, { cast: false });
-    tb.flush(slideGroup, 'SliderTrack');
-    const mkLeaf = (name, xc, z0, z1) => {
-      const g = new THREE.Group();
-      g.name = name;
-      const b = new MeshBatcher();
-      const t = 0.014;
-      const ft = 0.04;
-      b.addBox(xc - t, xc + t, 0.012, 2.39, z0, z1, mats.bronzeGlass, { cast: false, receive: false });
-      b.addBox(xc - 0.018, xc + 0.018, 0.012, 2.39, z0, z0 + ft, mats.bronzeFrame);
-      b.addBox(xc - 0.018, xc + 0.018, 0.012, 2.39, z1 - ft, z1, mats.bronzeFrame);
-      b.addBox(xc - 0.018, xc + 0.018, 0.012, 0.07, z0, z1, mats.bronzeFrame);
-      b.addBox(xc - 0.018, xc + 0.018, 2.32, 2.39, z0, z1, mats.bronzeFrame);
-      b.addBox(xc - 0.03, xc - 0.012, 0.95, 1.25, z1 - 0.1, z1 - 0.07, mats.brushedSteel, { cast: false });
-      b.flush(g, name + '_mesh');
-      return g;
-    };
-    const leafA = mkLeaf('SliderLeafA', 1.887, mm(1350), mm(2090));
-    const leafB = mkLeaf('SliderLeafB', 1.913, mm(2060), mm(2800));
-    leafA.userData.travel = 0.71; // metres toward the bath end when open
-    leafA.position.z = leafA.userData.travel; // default: open
-    slideGroup.add(leafA, leafB);
-    slideGroup.userData.leafA = leafA;
-  }
-  group.add(slideGroup);
-  attachToWall('W_KIT_RIGHT_N', slideGroup);
 
   // =========================================================================
   // 3. SPLIT-TYPE INDOOR A/C UNITS (attached to their host walls!)

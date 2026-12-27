@@ -144,13 +144,13 @@ const CAMERA_PRESETS = {
     info: 'South Balcony & U.P.: Muji oak bistro corner, terracotta planters & twin louvered A/C platforms',
   },
   kitchen: {
-    label: 'Kitchen',
-    pos: toWorld(1.48, 1.52, 1.68),
-    target: toWorld(0.75, 1.02, 4.05),
+    label: 'Open Kitchen',
+    pos: toWorld(1.82, 1.48, 1.58),
+    target: toWorld(1.10, 1.06, 3.35),
     ceiling: true,
     wallMode: 'auto',
-    fov: 58,
-    info: 'Open Kitchen: L-shaped cabinets, hob, window sink, bronze-glass sliding partition to the living room',
+    fov: 64,
+    info: 'Open Kitchen: Fully open layout with L-shaped cabinets, 2-burner hob, window sink & flush bronze floor transition',
   },
   bathroom: {
     label: 'Bathroom',
@@ -849,10 +849,6 @@ flyToPreset('dollhouse', true);
 setDoors(true);
 
 window.__FLAT_19A__ = {
-  setKitchenSlider(open = true) {
-    const leaf = scene.getObjectByName('SliderLeafA');
-    if (leaf) leaf.position.z = open ? leaf.userData.travel : 0;
-  },
   flyToPreset,
   setCeiling,
   setDoors,

@@ -15,7 +15,7 @@ export const FLAT_INFO = {
   floor: 19,
   saleableAreaSqFt: 496,
   saleableAreaSqM: 46.1,
-  layout: '2 Bedrooms · Open Kitchen (glass sliding partition) · 1 Bathroom · Combined Balcony & U.P.',
+  layout: '2 Bedrooms · Open Kitchen · 1 Bathroom · Combined Balcony & U.P.',
   orientation: 'South-facing Living Room & Bedrooms',
   ceilingHeightMm: 2850,
   slabThicknessMm: 220,
@@ -68,15 +68,15 @@ export const ROOMS = [
     floorType: 'kitchenTile',
     ceilingHeight: 2450,
     bounds: [
-      { x0: 1050, x1: 1950, z0: 1350, z1: 2150 },
+      { x0: 1050, x1: 1950, z0: 1250, z1: 2150 },
       { x0: 300, x1: 1950, z0: 2150, z1: 2800 },
       { x0: 300, x1: 1850, z0: 2800, z1: 3825 },
       { x0: 300, x1: 1700, z0: 3825, z1: 4425 },
     ],
-    labelPos: { x: 1080, z: 3420 },
-    dimensionsText: '1550 × 2275 mm + entry',
-    areaSqM: 4.08,
-    camera: { pos: [3.6, 1.52, 1.9], target: [0.9, 1.1, 2.9] },
+    labelPos: { x: 1080, z: 3680 },
+    dimensionsText: '1650 × 1550 mm open + 1550 × 2275 mm wet zone',
+    areaSqM: 4.45,
+    camera: { pos: [1.82, 1.48, 1.58], target: [1.10, 1.06, 3.35] },
   },
   {
     id: 'bathroom',
@@ -177,34 +177,13 @@ export const WALLS = [
   // 3. Pipe Duct (PD) enclosure at top-left below foyer
   { id: 'W_PD_SOLID', x0: 100, x1: 1050, z0: 1250, z1: 2150, type: 'pd', cutawayGroup: 'left' },
 
-  // 4. Kitchen entrance wall & fire-rated door
-  {
-    id: 'W_KIT_ENTRY',
-    x0: 1050, x1: 1850, z0: 1250, z1: 1350,
-    type: 'partition',
-    cutawayGroup: 'interior',
-    openings: [
-      {
-        id: 'DOOR_KIT',
-        kind: 'door',
-        doorStyle: 'kitchen',
-        along: 'x',
-        start: 1090, end: 1810,
-        sill: 0, head: 2100,
-        hingeAt: 'end',   // hinged on right wall (X=1810)
-        swingDir: 1,      // swings into kitchen (+Z)
-        openAngle: 75,
-      },
-    ],
-  },
+  // 4. OPEN KITCHEN amendment: former W_KIT_ENTRY + DOOR_KIT (x1050..1850, z1250..1350)
+  //    and upper W_KIT_RIGHT (x1850..1950, z1250..2800) demolished for 100% open kitchen flow.
 
   // 5. Kitchen left structural wall (300mm hatched)
   { id: 'W_KIT_LEFT', x0: 0, x1: 300, z0: 2050, z1: 4575, type: 'structural', cutawayGroup: 'left' },
 
-  // 6. Kitchen right wall (between KIT and DIN/BATH)
-  // OPEN KITCHEN amendment: partition between kitchen and living/dining demolished (z1350..2800).
-  // Stub at the entry corner + bath-side wall (z2800..3825, shared with bathroom) are retained.
-  { id: 'W_KIT_RIGHT_N', x0: 1850, x1: 1950, z0: 1250, z1: 1350, type: 'partition', cutawayGroup: 'interior' },
+  // 6. Kitchen right wall (bath-side enclosure only, z2800..3825 — meets W_BATH_TOP cleanly)
   { id: 'W_KIT_RIGHT', x0: 1850, x1: 1950, z0: 2800, z1: 3825, type: 'partition', cutawayGroup: 'interior' },
   // Structural column at bottom-right of Kitchen (250 x 600 mm)
   { id: 'C_KIT_BR', x0: 1700, x1: 1950, z0: 3825, z1: 4425, type: 'column', cutawayGroup: 'interior' },
@@ -431,7 +410,7 @@ export const DIMENSION_LINES = [
   { label: '5300 mm', a: [1950, 140, 480], b: [7250, 140, 480] },
   { label: '1750 mm', a: [200, 140, 1080], b: [1950, 140, 1080] },
   { label: '2600 mm', a: [6920, 140, 200], b: [6920, 140, 2800] },
-  { label: '1550 mm', a: [300, 140, 2420], b: [1850, 140, 2420] },
+  { label: '1550 mm', a: [300, 140, 2950], b: [1850, 140, 2950] },
   { label: '2150 mm', a: [1950, 140, 3060], b: [4100, 140, 3060] },
   { label: '1550 mm', a: [2150, 140, 2875], b: [2150, 140, 4425] },
   { label: '2100 mm', a: [5150, 140, 3120], b: [7250, 140, 3120] },
