@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <title>eResidence Tower 3 · Flat 19A — Kitchen &amp; Dining Album (Clean + CAD Dimensions &amp; Scale)</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f6f4ef;
+      color: #1e242b;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 244, 239, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(30, 36, 43, 0.08);
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: #0284c7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .sub { font-size: 12px; color: #5b6572; }
+    .nav-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #1e242b;
+      color: #fff;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .cta-btn.secondary { background: #fff; color: #1e242b; border: 1px solid rgba(30, 36, 43, 0.16); }
+    .cta-btn.gold { background: #b48a54; }
+
+    .controls-bar {
+      max-width: 1240px;
+      margin: 10px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mode-pills {
+      display: inline-flex;
+      background: #e9e5dc;
+      padding: 3px;
+      border-radius: 11px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-btn.active {
+      background: #1e242b;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid rgba(30, 36, 43, 0.14);
+      background: #fff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 18px;
+    }
+    .grid.compare-mode {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 500px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 36, 43, 0.08);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
+    }
+    .thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: #e7e3db;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .num-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .variant-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(2, 132, 199, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .variant-tag.clean {
+      background: rgba(255, 255, 255, 0.92);
+      color: #1e242b;
+    }
+    .flip-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .flip-btn:hover { background: #0284c7; border-color: #0284c7; }
+
+    .meta { padding: 12px 14px 14px; }
+    .meta-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .meta h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .zone-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: #5b6572;
+      background: #f1eee7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .meta p { margin: 0 0 8px; font-size: 12px; color: #5b6572; line-height: 1.45; }
+    .spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid rgba(30, 36, 43, 0.07);
+    }
+    .spec-text {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 500;
+    }
+    .dl-link {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #0284c7;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .dl-link:hover { text-decoration: underline; }
+
+    /* Side-by-Side Comparison Card */
+    .compare-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 10px 10px 0;
+      background: #f9f7f3;
+    }
+    @media (max-width: 760px) {
+      .compare-pair { grid-template-columns: 1fr; }
+    }
+    .compare-pair .thumb-wrap { border-radius: 10px; }
+
+    /* Fullscreen Swipe Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 14, 20, 0.96);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 100;
+      color: #fff;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
+    }
+    .lightbox.open { display: flex; }
+    .lb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lb-count { font-size: 13px; font-weight: 600; color: #cbd5e1; }
+    .lb-actions { display: flex; gap: 8px; align-items: center; }
+    .lb-btn {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .lb-btn.active { background: #0284c7; border-color: #0284c7; }
+    .lb-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .lb-btn.active:hover { background: #0369a1; }
+
+    .lb-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 10px 0;
+    }
+    .lb-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 10px;
+      object-fit: contain;
+      user-select: none;
+    }
+    .lb-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lb-prev { left: 8px; }
+    .lb-next { right: 8px; }
+    .lb-bottom {
+      max-width: 960px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .lb-bottom h3 { margin: 0 0 4px; font-size: 15px; }
+    .lb-bottom p { margin: 0; font-size: 12.5px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-top">
+          <span class="badge">19/F · FLAT A</span>
+          <h1>Kitchen &amp; Dining Album · 廚房及客飯廳示範相冊</h1>
+        </div>
+        <div class="sub">8 Angles × Clean &amp; CAD Dimensioned (mm + Metric Scale) · Tap any photo to inspect fullscreen or press <strong>D</strong> to toggle dimensions</div>
+      </div>
+      <div class="nav-group">
+        <a class="cta-btn" href="./">← Live 3D Model</a>
+        <a class="cta-btn secondary" href="./gallery.html">20 Photos</a>
+        <a class="cta-btn gold" href="./video.html">▶ Video Tour</a>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="mode-pills" role="tablist" aria-label="Album view mode">
+        <button type="button" class="mode-btn active" data-mode="compare">Side-by-Side Compare</button>
+        <button type="button" class="mode-btn" data-mode="dims">Dimensions &amp; Scale (8)</button>
+        <button type="button" class="mode-btn" data-mode="clean">Clean View (8)</button>
+        <button type="button" class="mode-btn" data-mode="all">All Plates (16)</button>
+      </div>
+      <div id="filters" class="filters"></div>
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid compare-mode"></div>
+  </main>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <div class="lb-top">
+      <div id="lb-count" class="lb-count">1 / 8</div>
+      <div class="lb-actions">
+        <button id="lb-toggle-dims" class="lb-btn active" type="button">Dimensions &amp; Scale: ON (D)</button>
+        <a id="lb-dl" class="lb-btn" href="#" download>⬇ Download JPG</a>
+        <button id="lb-close" class="lb-btn" type="button">✕ Close</button>
+      </div>
+    </div>
+    <div class="lb-stage">
+      <button id="lb-prev" class="lb-arrow lb-prev" type="button" aria-label="Previous">‹</button>
+      <img id="lb-img" src="" alt="" />
+      <button id="lb-next" class="lb-arrow lb-next" type="button" aria-label="Next">›</button>
+    </div>
+    <div class="lb-bottom">
+      <h3 id="lb-title"></h3>
+      <p id="lb-cap"></p>
+    </div>
+  </div>
+
+  <script>
+    const BASE = './photos/kitchen-album/';
+    let shots = [];
+    let activeZone = 'All Angles';
+    let activeMode = 'compare'; // 'compare' | 'dims' | 'clean' | 'all'
+    const cardOverrides = new Map(); // per-card quick A/B flip in dims/clean modes
+
+    // Lightbox state
+    let lbList = [];
+    let lbIdx = 0;
+    let lbShowDims = true;
+
+    const gridEl = document.getElementById('grid');
+    const filtersEl = document.getElementById('filters');
+    const lbEl = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCount = document.getElementById('lb-count');
+    const lbTitle = document.getElementById('lb-title');
+    const lbCap = document.getElementById('lb-cap');
+    const lbToggleDims = document.getElementById('lb-toggle-dims');
+    const lbDl = document.getElementById('lb-dl');
+
+    function getFiltered() {
+      return activeZone === 'All Angles' ? shots : shots.filter((s) => s.zone === activeZone);
+    }
+
+    function renderFilters() {
+      const zones = ['All Angles', ...new Set(shots.map((s) => s.zone))];
+      filtersEl.innerHTML = zones
+        .map((z) => `<button type="button" class="chip ${z === activeZone ? 'active' : ''}" data-zone="${z}">${z}</button>`)
+        .join('');
+      filtersEl.querySelectorAll('.chip').forEach((btn) => {
+        btn.onclick = () => {
+          activeZone = btn.dataset.zone;
+          renderFilters();
+          renderGrid();
+        };
+      });
+    }
+
+    function renderGrid() {
+      const list = getFiltered();
+      gridEl.className = activeMode === 'compare' ? 'grid compare-mode' : 'grid';
+
+      if (activeMode === 'compare') {
+        gridEl.innerHTML = list.map((s, idx) => `
+          <article class="card">
+            <div class="compare-pair">
+              <div class="thumb-wrap" data-open-idx="${idx}" data-open-dims="0">
+                <img src="${BASE}${s.cleanFile}" alt="${s.title} — Clean" loading="lazy" />
+                <span class="num-tag">KD-${s.id}</span>
+                <span class="variant-tag clean">Clean View</span>
+              </div>
+              <div class="thumb-wrap" data-open-idx="${idx}" data-open-dims="1">
+                <img src="${BASE}${s.dimsFile}" alt="${s.title} — With Dimensions &amp; Scale" loading="lazy" />
+                <span class="num-tag">KD-${s.id}</span>
+                <span class="variant-tag">Dimensions &amp; Scale</span>
+              </div>
+            </div>
+            <div class="meta">
+              <div class="meta-top">
+                <h2>${s.title}</h2>
+                <span class="zone-pill">${s.zone}</span>
+              </div>
+              <p>${s.caption}</p>
+              <div class="spec-row">
+                <span class="spec-text">${s.footerSpec}</span>
+                <div style="display:flex;gap:12px;">
+                  <a class="dl-link" href="${BASE}${s.cleanFile}" download="${s.cleanFile}">⬇ Clean JPG</a>
+                  <a class="dl-link" href="${BASE}${s.dimsFile}" download="${s.dimsFile}">⬇ Dimensioned JPG</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+      } else if (activeMode === 'all') {
+        const flat = [];
+        list.forEach((s, idx) => {
+          flat.push({ s, idx, isDims: false });
+          flat.push({ s, idx, isDims: true });
+        });
+        gridEl.innerHTML = flat.map(({ s, idx, isDims }) => {
+          const file = isDims ? s.dimsFile : s.cleanFile;
+          return `
+            <article class="card">
+              <div class="thumb-wrap" data-open-idx="${idx}" data-open-dims="${isDims ? 1 : 0}">
+                <img src="${BASE}${file}" alt="${s.title}" loading="lazy" />
+                <span class="num-tag">KD-${s.id}</span>
+                <span class="variant-tag ${isDims ? '' : 'clean'}">${isDims ? 'Dimensions & Scale' : 'Clean View'}</span>
+              </div>
+              <div class="meta">
+                <div class="meta-top">
+                  <h2>${s.title}</h2>
+                  <span class="zone-pill">${s.zone}</span>
+                </div>
+                <p>${s.caption}</p>
+                <div class="spec-row">
+                  <span class="spec-text">${s.footerSpec}</span>
+                  <a class="dl-link" href="${BASE}${file}" download="${file}">⬇ Download JPG</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        const defaultDims = activeMode === 'dims';
+        gridEl.innerHTML = list.map((s, idx) => {
+          const isDims = cardOverrides.has(s.id) ? cardOverrides.get(s.id) : defaultDims;
+          const file = isDims ? s.dimsFile : s.cleanFile;
+          return `
+            <article class="card">
+              <div class="thumb-wrap" data-open-idx="${idx}" data-open-dims="${isDims ? 1 : 0}">
+                <img src="${BASE}${file}" alt="${s.title}" loading="lazy" />
+                <span class="num-tag">KD-${s.id}</span>
+                <span class="variant-tag ${isDims ? '' : 'clean'}">${isDims ? 'Dimensions & Scale' : 'Clean View'}</span>
+                <button type="button" class="flip-btn" data-flip-id="${s.id}">${isDims ? 'Hide Dims' : 'Show Dims & Scale'}</button>
+              </div>
+              <div class="meta">
+                <div class="meta-top">
+                  <h2>${s.title}</h2>
+                  <span class="zone-pill">${s.zone}</span>
+                </div>
+                <p>${s.caption}</p>
+                <div class="spec-row">
+                  <span class="spec-text">${s.footerSpec}</span>
+                  <a class="dl-link" href="${BASE}${file}" download="${file}">⬇ Download JPG</a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      gridEl.querySelectorAll('[data-open-idx]').forEach((el) => {
+        el.onclick = () => {
+          lbList = list;
+          lbIdx = Number(el.dataset.openIdx);
+          lbShowDims = el.dataset.openDims === '1';
+          openLightbox();
+        };
+      });
+
+      gridEl.querySelectorAll('[data-flip-id]').forEach((btn) => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.flipId;
+          const cur = cardOverrides.has(id) ? cardOverrides.get(id) : activeMode === 'dims';
+          cardOverrides.set(id, !cur);
+          renderGrid();
+        };
+      });
+    }
+
+    function updateLightbox() {
+      const s = lbList[lbIdx];
+      if (!s) return;
+      const file = lbShowDims ? s.dimsFile : s.cleanFile;
+      lbImg.src = BASE + file;
+      lbImg.alt = s.title;
+      lbCount.textContent = `KD-${s.id}  (${lbIdx + 1} / ${lbList.length}) · ${lbShowDims ? 'With Dimensions & Scale' : 'Clean View'}`;
+      lbTitle.textContent = s.title;
+      lbCap.textContent = `${s.caption} — ${s.footerSpec}`;
+      lbToggleDims.classList.toggle('active', lbShowDims);
+      lbToggleDims.textContent = lbShowDims ? 'Dimensions & Scale: ON (D)' : 'Dimensions & Scale: OFF (D)';
+      lbDl.href = BASE + file;
+      lbDl.download = file;
+    }
+
+    function openLightbox() {
+      lbEl.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      updateLightbox();
+    }
+
+    function closeLightbox() {
+      lbEl.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function stepLightbox(delta) {
+      lbIdx = (lbIdx + delta + lbList.length) % lbList.length;
+      updateLightbox();
+    }
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.onclick = () => {
+        activeMode = btn.dataset.mode;
+        cardOverrides.clear();
+        document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderGrid();
+      };
+    });
+
+    document.getElementById('lb-close').onclick = closeLightbox;
+    document.getElementById('lb-prev').onclick = () => stepLightbox(-1);
+    document.getElementById('lb-next').onclick = () => stepLightbox(1);
+    lbToggleDims.onclick = () => {
+      lbShowDims = !lbShowDims;
+      updateLightbox();
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (!lbEl.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+      else if (e.key === 'd' || e.key === 'D') {
+        lbShowDims = !lbShowDims;
+        updateLightbox();
+      }
+    });
+
+    let touchX = null;
+    lbEl.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+    lbEl.addEventListener('touchend', (e) => {
+      if (touchX === null) return;
+      const dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    fetch(BASE + 'manifest.json')
+      .then((r) => r.json())
+      .then((data) => {
+        shots = data;
+        renderFilters();
+        renderGrid();
+      });
+  </script>
+</body>
+</html>

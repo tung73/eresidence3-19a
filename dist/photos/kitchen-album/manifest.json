@@ -1,0 +1,82 @@
+[
+  {
+    "id": "01",
+    "slug": "plan_kitchen_dining",
+    "zone": "Plan & Dollhouse",
+    "title": "Kitchen & Dining Floor Plan (mm)",
+    "caption": "Top-down architectural plan of the 100% open kitchen, 896 × 700 mm fridge/pantry cabinet, 1.0 m oven niche, open oak dining floor & 1600 mm entry cabinet.",
+    "cleanFile": "01_plan_kitchen_dining_clean.jpg",
+    "dimsFile": "01_plan_kitchen_dining_dims.jpg",
+    "footerSpec": "Open Entry 850 mm · Fridge/Pantry 896×700 mm · Oven Cab 598×637 mm · Entry Cab 1600×400 mm"
+  },
+  {
+    "id": "02",
+    "slug": "dollhouse_kitchen_dining",
+    "zone": "Plan & Dollhouse",
+    "title": "3D Dollhouse Cutaway · Kitchen & Dining",
+    "caption": "Elevated 3/4 view from the living side showing the open kitchen, 896 × 700 mm fridge/pantry cabinet, 1.0 m oven niche, washer/hob & open oak dining floor.",
+    "cleanFile": "02_dollhouse_kitchen_dining_clean.jpg",
+    "dimsFile": "02_dollhouse_kitchen_dining_dims.jpg",
+    "footerSpec": "Fridge/Pantry 896×700×2450 mm · Open Entry 850 mm · Oven Cab 598×637×1000 mm · Open Oak Dining Floor"
+  },
+  {
+    "id": "03",
+    "slug": "open_kitchen_hero",
+    "zone": "Open Kitchen",
+    "title": "Open Kitchen Hero · 850 mm Threshold",
+    "caption": "Standing at the open kitchen threshold: 1.0 m cabinet + standalone 焗爐 in niche, front-load washer under 2-burner hob, dark glass splashback & built-in 600 mm fridge.",
+    "cleanFile": "03_open_kitchen_hero_clean.jpg",
+    "dimsFile": "03_open_kitchen_hero_dims.jpg",
+    "footerSpec": "Oven Cab 598×637×1000 mm · Oven 500×420×360 mm · Top Clear 360 mm · Washer 607 mm · Counter 850 mm H"
+  },
+  {
+    "id": "04",
+    "slug": "showflat_window_view",
+    "zone": "Open Kitchen",
+    "title": "Kitchen Window & Handover Run Perspective",
+    "caption": "Looking down the wet zone toward the 2-tier exhaust window: taupe-grey sink cabinet, front-load washer, 2-burner hob, telescopic hood & built-in black microwave.",
+    "cleanFile": "04_showflat_window_view_clean.jpg",
+    "dimsFile": "04_showflat_window_view_dims.jpg",
+    "footerSpec": "Window 800×1100 mm (Sill 1080 mm) · Sink Run 1390 mm · Clear Floor 900 mm · Microwave 620 mm · Ceiling 2450 mm"
+  },
+  {
+    "id": "05",
+    "slug": "fridge_pantry_elevation",
+    "zone": "Fridge & Pantry",
+    "title": "Fridge & Tall Pull-Out Pantry Elevation",
+    "caption": "Facing the 896 × 700 mm built-in cabinet from the kitchen window: 600 mm 3-door Muji fridge (doors facing window) + 238 mm tall pull-out pantry + 3-door overhead storage.",
+    "cleanFile": "05_fridge_pantry_elevation_clean.jpg",
+    "dimsFile": "05_fridge_pantry_elevation_dims.jpg",
+    "footerSpec": "Outer 896×700×2450 mm · Fridge Bay 620 mm (600 mm Unit × 1830 mm H) · Tall Pantry 238 mm · Overhead 575 mm H"
+  },
+  {
+    "id": "06",
+    "slug": "oven_niche_closeup",
+    "zone": "Oven Niche",
+    "title": "1.0 m Oven Cabinet & Standalone 焗爐 Close-Up",
+    "caption": "Detail view of the emptied developer fridge niche retrofitted with a 1000 mm taupe-grey quartz cabinet and 500 × 420 × 360 mm standalone electric/steam oven.",
+    "cleanFile": "06_oven_niche_closeup_clean.jpg",
+    "dimsFile": "06_oven_niche_closeup_dims.jpg",
+    "footerSpec": "Niche 605×645 mm · Cabinet 598×637×1000 mm (36 mm Quartz) · Oven 500×420×360 mm · Top Clear 360 mm"
+  },
+  {
+    "id": "07",
+    "slug": "living_to_open_kitchen",
+    "zone": "Open Dining & Entry",
+    "title": "Open Dining Zone → Kitchen Sightline",
+    "caption": "Looking from the living room across the open oak floor (dining set removed): flush 700 mm fridge cabinet side aligned under the 2450 mm bulkhead & 850 mm bronze threshold.",
+    "cleanFile": "07_living_to_open_kitchen_clean.jpg",
+    "dimsFile": "07_living_to_open_kitchen_dims.jpg",
+    "footerSpec": "Open Entry 850 mm · Cabinet Depth 700 mm · Kitchen Ceiling 2450 mm · Living Ceiling 2850 mm (400 mm Bulkhead)"
+  },
+  {
+    "id": "08",
+    "slug": "entry_cabinet_open_dining",
+    "zone": "Open Dining & Entry",
+    "title": "Custom 1600 mm Entry Cabinet & Open Dining",
+    "caption": "Elevation of the 1600 × 2850 mm stepped-depth entry cabinet (400/350/300/250 mm) facing the open dining zone: travertine niche, smoked-bronze glass, 45° bevels & pull-out shoe tray.",
+    "cleanFile": "08_entry_cabinet_open_dining_clean.jpg",
+    "dimsFile": "08_entry_cabinet_open_dining_dims.jpg",
+    "footerSpec": "1600 mm W (1200 + 400 mm) × 2850 mm H · Stepped Depths 400/350/300/250 mm · Shoe Tray 150 mm · Glass 350 mm"
+  }
+]

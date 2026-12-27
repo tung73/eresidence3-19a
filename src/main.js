@@ -863,6 +863,20 @@ window.__FLAT_19A__ = {
     pos: [camera.position.x + cx, camera.position.y, camera.position.z + cz],
     target: [controls.target.x + cx, controls.target.y, controls.target.z + cz],
   }),
+  projectFlatPoints: (pointsMm) => {
+    camera.updateMatrixWorld();
+    const w = renderer.domElement.width;
+    const h = renderer.domElement.height;
+    return pointsMm.map(([xMm, yMm, zMm]) => {
+      const v = toWorld(xMm / 1000, yMm / 1000, zMm / 1000).project(camera);
+      return {
+        x: (v.x * 0.5 + 0.5) * w,
+        y: (-v.y * 0.5 + 0.5) * h,
+        z: v.z,
+        visible: v.z >= -1 && v.z <= 1,
+      };
+    });
+  },
   getStats: () => ({
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,
