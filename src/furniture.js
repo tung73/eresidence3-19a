@@ -190,19 +190,19 @@ function addMujiChair(batch, cx, cz, rotY, mats, scale = 1.0, floorY = 0) {
   batch.addOrientedBox(tx(0, sd / 2 - 0.038), floorY + 0.728 * scale, tz(0, sd / 2 - 0.038), (sw - 0.05) * scale, 0.115 * scale, 0.033 * scale, 0, rotY, 0, mats.mujiOak, { tile: 0.65, woodUV: true });
 }
 
-// Narrow low-back Muji dining chair. Seat pad 312 × 290 mm, overall height 620 mm.
-// Placed so half of each oatmeal seat pad sits under the table; the back stays outside.
+// Narrow low-back Muji dining chair. Seat pad 252 × 270 mm, overall height 620 mm.
+// Sized so two chairs fit the 800 mm short side; half of each pad sits under the table.
 function addTuckUnderDiningChair(batch, cx, cz, rotY, mats) {
   const cos = Math.cos(rotY);
   const sin = Math.sin(rotY);
   const tx = (lx, lz) => cx + lx * cos + lz * sin;
   const tz = (lx, lz) => cz - lx * sin + lz * cos;
 
-  const sw = 0.340;
-  const sd = 0.320;
+  const sw = 0.280;
+  const sd = 0.300;
   const sh = 0.340;
   const backH = 0.620;
-  const legR = 0.014;
+  const legR = 0.013;
 
   batch.addFloorContactShadow(cx - 0.20, cx + 0.20, cz - 0.20, cz + 0.20, 0.0025, mats.contactShadow);
 
@@ -261,17 +261,17 @@ function addRoundedSlab(parent, cx, y0, cz, width, thickness, depth, radius, mat
 }
 
 // Light-oak dining table with marble top, thick square legs, and rounded corners.
-// Plan size: 950 × 800 mm.
+// Plan size: 950 × 800 mm, rotated so the 800 mm short side faces the side wall.
 function buildMarbleDiningTable(parent, mats) {
   const g = new THREE.Group();
   g.name = 'DiningTable_MarbleOak';
   g.userData.isFurniture = true;
 
-  const len = mm(950);
-  const wid = mm(800);
-  // 20 cm farther from the kitchen (X=1950) and close to the bathroom side wall (Z=2800).
+  const len = mm(800);
+  const wid = mm(950);
+  // Short side close to the bathroom side wall (Z=2800); long axis runs away from the wall.
   const cx = mm(3150);
-  const cz = mm(2350);
+  const cz = mm(2275);
   const x0 = cx - len * 0.5;
   const x1 = cx + len * 0.5;
   const z0 = cz - wid * 0.5;
@@ -535,7 +535,7 @@ function buildReferenceCabinet(parent, mats, hooks) {
 }
 
 // ============================================================================
-// 2. ENTRANCE FOYER & DINING ROOM (800 × 950 mm MARBLE DINING TABLE)
+// 2. ENTRANCE FOYER & DINING ROOM (800 × 950 mm MARBLE DINING TABLE, SHORT SIDE TO WALL)
 // ============================================================================
 function buildFoyerAndDining(parent, mats, hooks) {
   const b = new MeshBatcher();
@@ -561,10 +561,11 @@ function buildFoyerAndDining(parent, mats, hooks) {
   buildMarbleDiningTable(parent, mats);
 
   // Two narrow Muji dining chairs: half of each seat pad under the table, backs outside.
-  // Table open edge is Z = 1950 mm; seat-pad center sits on that edge.
+  // Open short-side edge is Z = 1800 mm; seat-pad center sits on that edge.
+  // Pad depth 270 mm, so 135 mm of each pad sits under the table.
   const chairBatch = new MeshBatcher();
-  addTuckUnderDiningChair(chairBatch, mm(2960), mm(1948), Math.PI, mats);
-  addTuckUnderDiningChair(chairBatch, mm(3340), mm(1948), Math.PI, mats);
+  addTuckUnderDiningChair(chairBatch, mm(3000), mm(1798), Math.PI, mats);
+  addTuckUnderDiningChair(chairBatch, mm(3300), mm(1798), Math.PI, mats);
   chairBatch.flush(parent, 'DiningChairs');
 
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
