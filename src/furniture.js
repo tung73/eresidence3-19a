@@ -14,7 +14,7 @@ import { MeshBatcher } from './mesh-utils.js';
  *     tall cabinets hide cleanly whenever their host wall drops away!
  *
  * All room layouts & exact millimeter clearances remain 100% unchanged:
- *   - Custom Muji Cabinet (IMG_0190) on W_TOP_MAIN beside Foyer + Dining Table on W_BATH_TOP
+ *   - Custom Muji Cabinet (IMG_0190) on W_TOP_MAIN beside Foyer + 800 × 950 mm marble drop-leaf dining table
  *   - Oatmeal 3-Seat Sofa on W_TOP_MAIN + Slatted Oak TV Console & 55" TV on W_BR1_TOP
  *   - Kid BR1 (7yo): Right-side Muji Oak 高架床 (Loft Bed) + under-bed 3-door Wardrobe + South-window Study Desk
  *   - Master BR: 5ft Queen Bed + Built-in 600x1250mm Niche Wardrobe + West Window Vanity
@@ -188,6 +188,138 @@ function addMujiChair(batch, cx, cz, rotY, mats, scale = 1.0, floorY = 0) {
   batch.addOrientedBox(tx(0, 0), floorY + (sh - 0.0125) * scale, tz(0, 0), sw * scale, 0.025 * scale, sd * scale, 0, rotY, 0, mats.mujiOak, { tile: 0.65, woodUV: true });
   batch.addOrientedBox(tx(0, -0.0025), floorY + (sh + 0.016) * scale, tz(0, -0.0025), (sw - 0.03) * scale, 0.032 * scale, (sd - 0.035) * scale, 0, rotY, 0, mats.linenOatmeal, { tile: 0.5 });
   batch.addOrientedBox(tx(0, sd / 2 - 0.038), floorY + 0.728 * scale, tz(0, sd / 2 - 0.038), (sw - 0.05) * scale, 0.115 * scale, 0.033 * scale, 0, rotY, 0, mats.mujiOak, { tile: 0.65, woodUV: true });
+}
+
+function roundedRectShape(width, depth, radius) {
+  const hw = width * 0.5;
+  const hd = depth * 0.5;
+  const r = Math.min(radius, hw - 0.001, hd - 0.001);
+  const s = new THREE.Shape();
+  s.moveTo(-hw + r, -hd);
+  s.lineTo(hw - r, -hd);
+  s.absarc(hw - r, -hd + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(hw, hd - r);
+  s.absarc(hw - r, hd - r, r, 0, Math.PI / 2, false);
+  s.lineTo(-hw + r, hd);
+  s.absarc(-hw + r, hd - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(-hw, -hd + r);
+  s.absarc(-hw + r, -hd + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+
+function makeRoundedSlabGeometry(width, thickness, depth, radius) {
+  const geom = new THREE.ExtrudeGeometry(roundedRectShape(width, depth, radius), {
+    depth: thickness,
+    bevelEnabled: false,
+    curveSegments: 14,
+  });
+  geom.rotateX(Math.PI / 2);
+  geom.translate(0, thickness, 0);
+  geom.computeVertexNormals();
+  const pos = geom.attributes.position;
+  const uv = geom.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(i, pos.getX(i) / 0.85, pos.getZ(i) / 0.85);
+  }
+  uv.needsUpdate = true;
+  return geom;
+}
+
+function addRoundedSlab(parent, cx, y0, cz, width, thickness, depth, radius, material) {
+  const mesh = new THREE.Mesh(makeRoundedSlabGeometry(width, thickness, depth, radius), material);
+  mesh.position.set(cx, y0, cz);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+// Light-oak dining table with marble top, thick square legs, rounded corners,
+// and a folded drop-leaf with white caster support. Plan size: 950 × 800 mm.
+function buildMarbleDropLeafDiningTable(parent, mats) {
+  const g = new THREE.Group();
+  g.name = 'DiningTable_MarbleDropLeaf';
+  g.userData.isFurniture = true;
+
+  const len = mm(950);
+  const wid = mm(800);
+  const cx = mm(2950);
+  const cz = mm(2120);
+  const x0 = cx - len * 0.5;
+  const x1 = cx + len * 0.5;
+  const z0 = cz - wid * 0.5;
+  const z1 = cz + wid * 0.5;
+
+  const topT = 0.018;
+  const topY = 0.730;
+  const apronH = 0.058;
+  const apronY1 = topY - topT;
+  const apronY0 = apronY1 - apronH;
+  const leg = 0.082;
+  const inset = 0.016;
+  const cornerR = 0.048;
+
+  const shadow = new MeshBatcher();
+  shadow.addFloorContactShadow(x0 - 0.05, x1 + 0.05, z0 - 0.08, z1 + 0.05, 0.0025, mats.contactShadow);
+  shadow.flush(g, 'DiningTableShadow');
+
+  addRoundedSlab(g, cx, topY - topT, cz, len, topT, wid, cornerR, mats.marbleWhite);
+  addRoundedSlab(g, cx, apronY0, cz, len - 0.024, apronH, wid - 0.024, cornerR - 0.010, mats.mujiOak);
+
+  const oak = new MeshBatcher();
+  const legXs = [x0 + inset, x1 - inset - leg];
+  const legZs = [z0 + inset, z1 - inset - leg];
+  for (const lx of legXs) {
+    for (const lz of legZs) {
+      oak.addBox(lx, lx + leg, 0, apronY0, lz, lz + leg, mats.mujiOak, { tile: 0.55, woodUV: true });
+    }
+  }
+
+  // Folded drop-leaf on the living/foyer (−Z) side, matching the reference photo.
+  const leafW = len - 0.078;
+  const leafD = 0.272;
+  const leafT = 0.016;
+  const hingeZ = z0 + 0.002;
+  const leafYTop = topY - 0.004;
+  const leafYBot = leafYTop - leafD;
+
+  oak.addBox(cx - leafW * 0.5, cx + leafW * 0.5, leafYBot, leafYTop, hingeZ - leafT, hingeZ, mats.mujiOak, { tile: 0.55, woodUV: true });
+  oak.addBox(cx - leafW * 0.5, cx - leafW * 0.5 + 0.014, leafYBot, leafYTop, hingeZ - leafT - 0.002, hingeZ, mats.mujiOak, { tile: 0.5, woodUV: true });
+  oak.addBox(cx + leafW * 0.5 - 0.014, cx + leafW * 0.5, leafYBot, leafYTop, hingeZ - leafT - 0.002, hingeZ, mats.mujiOak, { tile: 0.5, woodUV: true });
+  oak.addBox(cx - leafW * 0.5, cx + leafW * 0.5, leafYBot, leafYBot + 0.014, hingeZ - leafT - 0.002, hingeZ, mats.mujiOak, { tile: 0.5, woodUV: true });
+
+  const leafMarble = new THREE.Mesh(
+    makeRoundedSlabGeometry(leafW - 0.028, 0.005, leafD - 0.028, 0.034),
+    mats.marbleWhite
+  );
+  leafMarble.rotation.x = -Math.PI / 2;
+  leafMarble.position.set(cx, (leafYTop + leafYBot) * 0.5, hingeZ - leafT - 0.003);
+  leafMarble.castShadow = true;
+  leafMarble.receiveShadow = true;
+  g.add(leafMarble);
+
+  // Lower oak stretcher on the drop-leaf side
+  oak.addBox(x0 + inset + 0.01, x1 - inset - 0.01, 0.078, 0.112, z0 + inset + 0.018, z0 + inset + 0.046, mats.mujiOak, { tile: 0.55, woodUV: true });
+
+  // White folding support with two small casters
+  const supX0 = cx - 0.128;
+  const supX1 = cx + 0.128;
+  const supZ = hingeZ - leafT - 0.034;
+  oak.addBox(supX0, supX0 + 0.016, 0.052, leafYBot + 0.028, supZ, supZ + 0.016, mats.matteWhitePaint, { cast: false });
+  oak.addBox(supX1 - 0.016, supX1, 0.052, leafYBot + 0.028, supZ, supZ + 0.016, mats.matteWhitePaint, { cast: false });
+  oak.addBox(supX0, supX1, 0.052, 0.068, supZ, supZ + 0.016, mats.matteWhitePaint, { cast: false });
+  oak.addBox(supX0, supX1, leafYBot + 0.012, leafYBot + 0.028, supZ, hingeZ - 0.002, mats.matteWhitePaint, { cast: false });
+  oak.flush(g, 'DiningTableOak');
+
+  const casters = new MeshBatcher();
+  for (const wx of [supX0 + 0.008, supX1 - 0.008]) {
+    casters.addCyl(0.022, 0.022, 0.014, wx, 0.022, supZ + 0.008, mats.casterRubber, { seg: 14, rotZ: Math.PI / 2 });
+    casters.addCyl(0.007, 0.007, 0.030, wx, 0.040, supZ + 0.008, mats.brushedSteel, { seg: 8, cast: false });
+  }
+  casters.flush(g, 'DiningTableCasters');
+
+  parent.add(g);
+  return { x0, x1, z0, z1, cx, cz };
 }
 
 // ============================================================================
@@ -418,7 +550,7 @@ function buildReferenceCabinet(parent, mats, hooks) {
 }
 
 // ============================================================================
-// 2. ENTRANCE FOYER & OPEN TRANSITION ZONE (DINING SET REMOVED)
+// 2. ENTRANCE FOYER & DINING ROOM (800 × 950 mm MARBLE DROP-LEAF TABLE)
 // ============================================================================
 function buildFoyerAndDining(parent, mats, hooks) {
   const b = new MeshBatcher();
@@ -441,6 +573,7 @@ function buildFoyerAndDining(parent, mats, hooks) {
   hooks.attachToWall('W_TOP_MAIN', foyerWallGroup);
 
   b.flush(parent, 'FoyerAndDining');
+  buildMarbleDropLeafDiningTable(parent, mats);
 
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
   const art1 = makeFramedArtGroup(mm(2660), 1.56, mm(2794), 0.46, 0.58, 'z-', 'arch', mats);
