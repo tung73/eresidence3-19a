@@ -150,7 +150,7 @@ const CAMERA_PRESETS = {
     ceiling: true,
     wallMode: 'auto',
     fov: 68,
-    info: 'Open Kitchen: Built-in 900 × 700 mm fridge & tall pull-out pantry, 1 m cabinet + standalone 焗爐 in niche, front-load washer, hob & window sink',
+    info: 'Open Kitchen: Built-in 900 × 700 mm fridge & tall pull-out pantry, 90 cm cabinet + standalone 焗爐 in niche, front-load washer, hob & window sink',
   },
   bathroom: {
     label: 'Bathroom',
