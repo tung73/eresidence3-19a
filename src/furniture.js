@@ -190,8 +190,8 @@ function addMujiChair(batch, cx, cz, rotY, mats, scale = 1.0, floorY = 0) {
   batch.addOrientedBox(tx(0, sd / 2 - 0.038), floorY + 0.728 * scale, tz(0, sd / 2 - 0.038), (sw - 0.05) * scale, 0.115 * scale, 0.033 * scale, 0, rotY, 0, mats.mujiOak, { tile: 0.65, woodUV: true });
 }
 
-// Narrow low-back Muji dining chair sized to slide fully under the 730 mm table.
-// Seat 340 × 320 mm, overall height 620 mm (clears the 654 mm apron underside).
+// Narrow low-back Muji dining chair. Seat pad 312 × 290 mm, overall height 620 mm.
+// Placed so half of each oatmeal seat pad sits under the table; the back stays outside.
 function addTuckUnderDiningChair(batch, cx, cz, rotY, mats) {
   const cos = Math.cos(rotY);
   const sin = Math.sin(rotY);
@@ -560,10 +560,11 @@ function buildFoyerAndDining(parent, mats, hooks) {
   b.flush(parent, 'FoyerAndDining');
   buildMarbleDiningTable(parent, mats);
 
-  // Two narrow Muji dining chairs tucked fully under the table on the open side.
+  // Two narrow Muji dining chairs: half of each seat pad under the table, backs outside.
+  // Table open edge is Z = 1950 mm; seat-pad center sits on that edge.
   const chairBatch = new MeshBatcher();
-  addTuckUnderDiningChair(chairBatch, mm(2960), mm(2140), Math.PI, mats);
-  addTuckUnderDiningChair(chairBatch, mm(3340), mm(2140), Math.PI, mats);
+  addTuckUnderDiningChair(chairBatch, mm(2960), mm(1948), Math.PI, mats);
+  addTuckUnderDiningChair(chairBatch, mm(3340), mm(1948), Math.PI, mats);
   chairBatch.flush(parent, 'DiningChairs');
 
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
