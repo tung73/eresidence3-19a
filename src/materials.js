@@ -1026,16 +1026,6 @@ export function createMaterials() {
       metalness: 0.04,
       envMapIntensity: 1.35,
     }),
-    matteWhitePaint: new THREE.MeshStandardMaterial({
-      color: 0xf4f2ee,
-      roughness: 0.48,
-      metalness: 0.04,
-    }),
-    casterRubber: new THREE.MeshStandardMaterial({
-      color: 0x2a2c30,
-      roughness: 0.72,
-      metalness: 0.08,
-    }),
     vanityWood: new THREE.MeshStandardMaterial({
       map: interiorWood.map,
       normalMap: interiorWood.normalMap,
