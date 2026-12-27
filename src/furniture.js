@@ -928,6 +928,84 @@ function buildWetZoneStyling(parent, mats) {
   b.flush(parent, 'WetZoneStyling');
 }
 
+// ============================================================================
+// 6b. 1.0 m OVEN CABINET & STANDALONE 焗爐 IN EMPTIED DEVELOPER FRIDGE NICHE
+//     Fits snugly inside Z = 2155..2760, X = 305..950 (below 1.72 m overhead cab)
+//     1000 mm H taupe-grey cabinet + quartz top + 500×420×360 mm standalone oven
+// ============================================================================
+function buildKitchenOvenCabinet(parent, mats, hooks) {
+  const g = new THREE.Group();
+  g.name = 'KitchenOvenCabinet';
+  g.userData.isFurniture = true;
+  const b = new MeshBatcher();
+
+  const cx0 = mm(308), cx1 = mm(945); // 637 mm depth (flush with adjacent counter & gable)
+  const cz0 = mm(2158), cz1 = mm(2756); // 598 mm width (snug inside 605 mm niche)
+  const czMid = (cz0 + cz1) * 0.5;
+  const hCab = 1.000;                 // Exact 1.0 m finished cabinet height
+  const topT = 0.036;                 // 36 mm warm grey-taupe quartz top
+  const kickH = 0.088;                // 88 mm recessed kickplate matching handover base run
+
+  // Grounding contact shadow on kitchen floor tile
+  b.addFloorContactShadow(cx0, cx1 + 0.06, cz0, cz1, 0.0025, mats.contactShadow);
+
+  // Dark recessed kickplate + main cabinet carcass
+  b.addBox(cx0, cx1 - 0.036, 0, kickH, cz0, cz1, mats.aluminumFrame);
+  b.addBox(cx0, cx1 - 0.022, kickH, hCab - topT, cz0, cz1, mats.cabinetLower);
+
+  // Lower 2-door storage cupboard (Y = 0.092..0.758, facing +X)
+  b.addBox(cx1 - 0.020, cx1, kickH + 0.004, 0.758, cz0 + 0.002, czMid - 0.002, mats.cabinetLower);
+  b.addBox(cx1 - 0.020, cx1, kickH + 0.004, 0.758, czMid + 0.002, cz1 - 0.002, mats.cabinetLower);
+  // Dark reveal gap & slim brushed-aluminum pull rail between lower doors and upper drawer
+  b.addBox(cx1 - 0.022, cx1 - 0.006, 0.758, 0.770, cz0 + 0.002, cz1 - 0.002, mats.aluminumFrame, { cast: false });
+  b.addBox(cx1 - 0.002, cx1 + 0.005, 0.742, 0.756, cz0 + 0.012, cz1 - 0.012, mats.aluminumFrame, { cast: false });
+
+  // Upper full-width pull-out utility drawer (Y = 0.770..0.960, facing +X)
+  b.addBox(cx1 - 0.020, cx1, 0.770, hCab - topT - 0.004, cz0 + 0.002, cz1 - 0.002, mats.cabinetLower);
+  b.addBox(cx1 - 0.002, cx1 + 0.005, hCab - topT - 0.022, hCab - topT - 0.008, cz0 + 0.012, cz1 - 0.012, mats.aluminumFrame, { cast: false });
+
+  // Warm taupe-grey speckled quartz top slab (Y = 0.964..1.000)
+  b.addBox(cx0 - 0.002, cx1 + 0.008, hCab - topT, hCab, cz0 - 0.002, cz1 + 0.002, mats.kitchenCounter, { tile: 0.7 });
+
+  // --- STANDALONE 焗爐 (COUNTERTOP ELECTRIC / STEAM OVEN) ON TOP (Y = 1.000..1.360) ---
+  // 500 mm W × 420 mm D × 360 mm H — leaves 152 mm rear clearance & 360 mm top heat clearance
+  const ox0 = mm(460), ox1 = mm(880);
+  const oz0 = mm(2208), oz1 = mm(2708);
+  const oy0 = hCab + 0.016;           // Body bottom above 16 mm rubber feet
+  const oy1 = hCab + 0.360;           // 1360 mm top (360 mm below 1720 mm overhead cabinet)
+
+  // 4 low feet + matte charcoal-black oven housing
+  for (const [fx, fz] of [[ox0 + 0.04, oz0 + 0.04], [ox1 - 0.04, oz0 + 0.04], [ox0 + 0.04, oz1 - 0.04], [ox1 - 0.04, oz1 - 0.04]]) {
+    b.addCyl(0.016, 0.018, 0.016, fx, hCab + 0.008, fz, mats.aluminumFrame, { seg: 10, cast: false });
+  }
+  b.addBox(ox0, ox1, oy0, oy1, oz0, oz1, mats.louverMetal);
+
+  // Drop-down oven door on +X face (left 400 mm of oven front; right 100 mm = control panel)
+  const zCtrl = oz1 - 0.102;
+  b.addBox(ox1, ox1 + 0.014, oy0 + 0.006, oy1 - 0.012, oz0 + 0.006, zCtrl - 0.004, mats.aluminumFrame);
+  // Wide dark tempered-glass viewing window (offset proud of bezel — zero z-fighting)
+  b.addBox(ox1 + 0.012, ox1 + 0.019, oy0 + 0.044, oy1 - 0.072, oz0 + 0.034, zCtrl - 0.032, mats.darkGlassHob, { cast: false });
+  // Subtle chrome interior oven rack glint behind glass
+  b.addBox(ox1 + 0.019, ox1 + 0.021, oy0 + 0.132, oy0 + 0.138, oz0 + 0.056, zCtrl - 0.054, mats.brushedSteel, { cast: false });
+  // Full-width brushed-steel horizontal pull handle along top of oven door
+  const hY0 = oy1 - 0.054, hY1 = oy1 - 0.036;
+  b.addBox(ox1 + 0.034, ox1 + 0.048, hY0, hY1, oz0 + 0.028, zCtrl - 0.026, mats.brushedSteel, { cast: false });
+  b.addBox(ox1 + 0.012, ox1 + 0.036, hY0 + 0.002, hY1 - 0.002, oz0 + 0.048, oz0 + 0.062, mats.brushedSteel, { cast: false });
+  b.addBox(ox1 + 0.012, ox1 + 0.036, hY0 + 0.002, hY1 - 0.002, zCtrl - 0.060, zCtrl - 0.046, mats.brushedSteel, { cast: false });
+
+  // Right-side control fascia with 3 chrome rotary knobs (temp / mode / timer) + warm LED indicator
+  const ctrlZMid = (zCtrl + oz1 - 0.006) * 0.5;
+  b.addBox(ox1, ox1 + 0.013, oy0 + 0.006, oy1 - 0.012, zCtrl + 0.002, oz1 - 0.006, mats.aluminumFrame, { cast: false });
+  for (const ky of [oy1 - 0.092, oy1 - 0.172, oy1 - 0.252]) {
+    b.addCyl(0.020, 0.022, 0.020, ox1 + 0.020, ky, ctrlZMid, mats.chrome, { seg: 16, rotZ: Math.PI / 2, cast: false });
+  }
+  b.addBox(ox1 + 0.012, ox1 + 0.018, oy1 - 0.046, oy1 - 0.032, ctrlZMid - 0.014, ctrlZMid + 0.014, mats.emissiveWarm, { cast: false });
+
+  b.flush(g, 'KitchenOvenCabinet');
+  parent.add(g);
+  hooks.attachToWall('W_KIT_LEFT', g);
+}
+
 export function buildFurnitureLayer(mats, styleId = 'muji_family', hooks = {}) {
   const group = new THREE.Group();
   group.name = 'Flat19A_FurnitureLayer';
@@ -943,6 +1021,7 @@ export function buildFurnitureLayer(mats, styleId = 'muji_family', hooks = {}) {
   buildReferenceCabinet(group, mats, safeHooks);
   buildFoyerAndDining(group, mats, safeHooks);
   buildKitchenFridge(group, mats, safeHooks);
+  buildKitchenOvenCabinet(group, mats, safeHooks);
   buildLivingAndBalcony(group, mats, safeHooks);
   buildMasterBedroom(group, mats, safeHooks);
   buildKidsBedroom1(group, mats, safeHooks);
