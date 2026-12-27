@@ -586,6 +586,94 @@ function createQuartzTexture() {
 }
 
 /**
+ * White marble tabletop with flowing grey veins, matching the dining-table reference photo.
+ */
+function createWhiteMarbleTextures() {
+  const size = 512;
+  const colorC = makeCanvas(size, size);
+  const roughC = makeCanvas(size, size);
+  const heightC = makeCanvas(size, size);
+  const ctx = colorC.getContext('2d');
+  const rCtx = roughC.getContext('2d');
+  const hCtx = heightC.getContext('2d');
+  const rand = mulberry32(4417);
+
+  ctx.fillStyle = '#f6f4f0';
+  ctx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = '#3a3a3a';
+  rCtx.fillRect(0, 0, size, size);
+  hCtx.fillStyle = '#b8b8b8';
+  hCtx.fillRect(0, 0, size, size);
+
+  for (let i = 0; i < 18; i++) {
+    const sx = rand() * size;
+    const sy = rand() * size;
+    const rad = 40 + rand() * 90;
+    const grad = ctx.createRadialGradient(sx, sy, 4, sx, sy, rad);
+    grad.addColorStop(0, `rgba(210,208,204,${0.10 + rand() * 0.10})`);
+    grad.addColorStop(1, 'rgba(210,208,204,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  const drawVein = (width, alpha, blur) => {
+    ctx.save();
+    ctx.strokeStyle = `rgba(118,120,124,${alpha})`;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (blur) ctx.filter = `blur(${blur}px)`;
+    ctx.beginPath();
+    let x = -20;
+    let y = 40 + rand() * (size - 80);
+    ctx.moveTo(x, y);
+    while (x < size + 20) {
+      const nx = x + 28 + rand() * 46;
+      const ny = y + (rand() - 0.5) * 70;
+      const cx = x + (nx - x) * 0.5;
+      const cy = y + (rand() - 0.5) * 36;
+      ctx.quadraticCurveTo(cx, cy, nx, ny);
+      x = nx;
+      y = ny;
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    hCtx.save();
+    hCtx.strokeStyle = 'rgba(90,90,90,0.35)';
+    hCtx.lineWidth = Math.max(1.2, width * 0.55);
+    hCtx.beginPath();
+    x = -20;
+    y = 40 + rand() * (size - 80);
+    hCtx.moveTo(x, y);
+    while (x < size + 20) {
+      const nx = x + 28 + rand() * 46;
+      const ny = y + (rand() - 0.5) * 70;
+      hCtx.quadraticCurveTo(x + (nx - x) * 0.5, y + (rand() - 0.5) * 36, nx, ny);
+      x = nx;
+      y = ny;
+    }
+    hCtx.stroke();
+    hCtx.restore();
+  };
+
+  for (let i = 0; i < 5; i++) drawVein(7 + rand() * 8, 0.16 + rand() * 0.10, 2.4);
+  for (let i = 0; i < 7; i++) drawVein(2.2 + rand() * 2.4, 0.28 + rand() * 0.16, 0.6);
+  for (let i = 0; i < 9; i++) drawVein(0.8 + rand() * 0.8, 0.22 + rand() * 0.12, 0);
+
+  const map = new THREE.CanvasTexture(colorC);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.anisotropy = 8;
+
+  const roughnessMap = new THREE.CanvasTexture(roughC);
+  roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+
+  const normalMap = heightToNormalTexture(heightC, 0.85, 1);
+  return { map, roughnessMap, normalMap };
+}
+
+/**
  * Natural Travertine / Cave Stone (岩石洞石紋理) with horizontal sedimentary strata & micro-pores.
  */
 function createTravertineTextures() {
@@ -734,6 +822,7 @@ export function createMaterials() {
   const jute = createJuteRugTextures();
   const rattan = createRattanTextures();
   const quartzMap = createQuartzTexture();
+  const marble = createWhiteMarbleTextures();
   const travertine = createTravertineTextures();
   const contactShadowMap = createContactShadowTexture();
 
@@ -927,6 +1016,15 @@ export function createMaterials() {
       roughness: 0.2,
       metalness: 0.06,
       envMapIntensity: 1.2,
+    }),
+    marbleWhite: new THREE.MeshStandardMaterial({
+      map: marble.map,
+      roughnessMap: marble.roughnessMap,
+      normalMap: marble.normalMap,
+      normalScale: new THREE.Vector2(0.18, 0.18),
+      roughness: 0.22,
+      metalness: 0.04,
+      envMapIntensity: 1.35,
     }),
     vanityWood: new THREE.MeshStandardMaterial({
       map: interiorWood.map,
