@@ -4,217 +4,265 @@ import { fileURLToPath } from 'node:url';
 import { startStaticServer, launchChromeCDP } from './fp-lib.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.join(__dirname, 'photos', 'living-dining-album');
-const distOutDir = path.join(__dirname, 'dist', 'photos', 'living-dining-album');
-fs.mkdirSync(outDir, { recursive: true });
-fs.mkdirSync(distOutDir, { recursive: true });
+const baseOutDir = path.join(__dirname, 'photos', 'living-dining-album');
+const baseDistDir = path.join(__dirname, 'dist', 'photos', 'living-dining-album');
+
+// Clean old flat files and recreate compact/ & expanded/ subfolders
+for (const root of [baseOutDir, baseDistDir]) {
+  if (fs.existsSync(root)) fs.rmSync(root, { recursive: true, force: true });
+  fs.mkdirSync(path.join(root, 'compact'), { recursive: true });
+  fs.mkdirSync(path.join(root, 'expanded'), { recursive: true });
+}
 
 const W = 1920;
 const H = 1080;
 
+// Exact vertical FOV (degrees) for full-frame 35mm sensor cropped to 16:9 (36 x 20.25 mm)
+function lensToVfov(mm) {
+  return Number(((2 * Math.atan(20.25 / (2 * mm)) * 180) / Math.PI).toFixed(2));
+}
+
 export const SHOTS = [
-  // --- PART A: Dining Area Hero (Living side looking toward Dining Table, Pendant & Open Kitchen) ---
+  // =========================================================================
+  // COMPACT (0.9 x 0.7 m, 2 chairs) — 12 Golden Hour angles & focal lengths
+  // =========================================================================
   {
-    file: '01_dining_compact_south_sun.jpg',
+    folder: 'compact',
+    file: '01_compact_24mm_dining_hero_3quarter.jpg',
+    lensMm: 24,
     zone: 'Dining Area',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'noon',
-    lightingLabel: 'South Sun',
-    title: 'Dining Area Hero · Compact 0.9 × 0.7 m · South Sun',
-    caption: 'Travertine sintered-stone table (0.9 × 0.7 m, 1 cm wall gap), 2 Muji oak chairs, 3-head walnut & glass pendant, and open kitchen flow.',
-    cam: { pos: [5.05, 1.50, 1.44], target: [2.60, 1.00, 2.34], fov: 58, ceiling: true, doors: true, wallMode: 'full', lighting: 'noon' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Dining Hero 3/4 · 24 mm · Golden Hour',
+    caption: 'Classic 24 mm architectural 3/4 view of the compact 0.9×0.7 m travertine table (1 cm wall gap), 2 Muji oak chairs, 3-head walnut glass pendant & open kitchen.',
+    cam: { pos: [5.18, 1.46, 1.32], target: [2.85, 1.02, 2.34], fov: lensToVfov(24), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '02_dining_expanded_south_sun.jpg',
-    zone: 'Dining Area',
-    table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'noon',
-    lightingLabel: 'South Sun',
-    title: 'Dining Area Hero · Expanded 1.4 × 0.7 m · South Sun',
-    caption: 'Same angle with the telescoping +50 cm travertine leaf extended (1.4 × 0.7 m) and 4 Muji oak chairs along the long sides.',
-    cam: { pos: [5.05, 1.50, 1.44], target: [2.60, 1.00, 2.34], fov: 58, ceiling: true, doors: true, wallMode: 'full', lighting: 'noon' },
-  },
-  {
-    file: '03_dining_compact_golden.jpg',
+    folder: 'compact',
+    file: '02_compact_35mm_dining_natural_eye.jpg',
+    lensMm: 35,
     zone: 'Dining Area',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'golden',
-    lightingLabel: 'Golden Hour',
-    title: 'Dining Area Hero · Compact 0.9 × 0.7 m · Golden Hour',
-    caption: 'Warm late-afternoon sun across the travertine tabletop, walnut pendant heads, and Muji oak flooring.',
-    cam: { pos: [5.05, 1.50, 1.44], target: [2.60, 1.00, 2.34], fov: 58, ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Dining Natural Eye-Level · 35 mm · Golden Hour',
+    caption: 'Distortion-free 35 mm natural perspective from the living-dining transition showing true table proportions, framed art, and pendant spacing.',
+    cam: { pos: [5.68, 1.42, 1.56], target: [3.05, 1.04, 2.36], fov: lensToVfov(35), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '04_dining_expanded_golden.jpg',
-    zone: 'Dining Area',
-    table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'golden',
-    lightingLabel: 'Golden Hour',
-    title: 'Dining Area Hero · Expanded 1.4 × 0.7 m · Golden Hour',
-    caption: 'Expanded 4-seat dining layout in warm golden afternoon lighting with subtle pendant and entry-cabinet glow.',
-    cam: { pos: [5.05, 1.50, 1.44], target: [2.60, 1.00, 2.34], fov: 58, ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
-  },
-  {
-    file: '05_dining_compact_evening.jpg',
+    folder: 'compact',
+    file: '03_compact_50mm_table_pendant_editorial.jpg',
+    lensMm: 50,
     zone: 'Dining Area',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'evening',
-    lightingLabel: 'Evening',
-    title: 'Dining Area Hero · Compact 0.9 × 0.7 m · Evening',
-    caption: 'Cozy evening mood lit by the 3-head walnut & blown-glass dining pendant and recessed entry-cabinet LED strips.',
-    cam: { pos: [5.05, 1.50, 1.44], target: [2.60, 1.00, 2.34], fov: 58, ceiling: true, doors: true, wallMode: 'full', lighting: 'evening' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Table & Pendant Editorial · 50 mm · Golden Hour',
+    caption: '50 mm standard-lens editorial framing compressing the travertine tabletop, natural oak legs, and 3-head walnut blown-glass pendant.',
+    cam: { pos: [6.55, 1.34, 1.66], target: [3.25, 1.18, 2.36], fov: lensToVfov(50), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '06_dining_expanded_evening.jpg',
-    zone: 'Dining Area',
-    table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'evening',
-    lightingLabel: 'Evening',
-    title: 'Dining Area Hero · Expanded 1.4 × 0.7 m · Evening',
-    caption: 'Evening dinner hosting mode with the expanded 1.4 × 0.7 m table warmly illuminated beneath the 3-head pendant.',
-    cam: { pos: [5.05, 1.50, 1.44], target: [2.60, 1.00, 2.34], fov: 58, ceiling: true, doors: true, wallMode: 'full', lighting: 'evening' },
-  },
-  {
-    file: '07_dining_entry_angle_compact_morning.jpg',
+    folder: 'compact',
+    file: '04_compact_60mm_pendant_table_detail.jpg',
+    lensMm: 60,
     zone: 'Dining Area',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'morning',
-    lightingLabel: 'Morning',
-    title: 'Dining & Entry Cabinet · Compact 0.9 × 0.7 m · Morning',
-    caption: 'View from the kitchen-side dining edge showing the 1 cm wall gap, 1600 mm travertine entry cabinet, and generous 1288 mm walkway.',
-    cam: { pos: [2.12, 1.44, 2.38], target: [3.95, 1.08, 1.42], fov: 62, ceiling: true, doors: true, wallMode: 'full', lighting: 'morning' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Pendant & Travertine Vignette · 60 mm · Golden Hour',
+    caption: '60 mm telephoto detail highlighting the Neo-Chinese walnut & glass pendant shades, brass collars, travertine stone veining, and 1 cm wall gap.',
+    cam: { pos: [7.08, 1.32, 1.98], target: [3.25, 1.22, 2.38], fov: lensToVfov(60), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '08_dining_entry_angle_expanded_morning.jpg',
+    folder: 'compact',
+    file: '05_compact_28mm_seated_eye_level.jpg',
+    lensMm: 28,
     zone: 'Dining Area',
-    table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'morning',
-    lightingLabel: 'Morning',
-    title: 'Dining & Entry Cabinet · Expanded 1.4 × 0.7 m · Morning',
-    caption: 'Same angle with the expanded 1.4 × 0.7 m table showing the remaining 788 mm clear passage beside the entry cabinet.',
-    cam: { pos: [2.12, 1.44, 2.38], target: [3.95, 1.08, 1.42], fov: 62, ceiling: true, doors: true, wallMode: 'full', lighting: 'morning' },
+    table: 'compact',
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Seated Eye-Level Dining · 28 mm · Golden Hour',
+    caption: 'Low 1.12 m seated-eye perspective with a 28 mm lens looking across the travertine tabletop straight into the open kitchen.',
+    cam: { pos: [5.08, 1.14, 1.68], target: [2.45, 1.14, 2.38], fov: lensToVfov(28), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
-
-  // --- PART B: Whole Living & Dining Room Wide Views ---
   {
-    file: '09_whole_living_from_balcony_compact_south_sun.jpg',
+    folder: 'compact',
+    file: '06_compact_20mm_dining_entry_cabinet.jpg',
+    lensMm: 20,
+    zone: 'Dining Area',
+    table: 'compact',
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Dining & 1600 mm Entry Cabinet · 20 mm · Golden Hour',
+    caption: '20 mm wide view from the kitchen threshold capturing the compact table, 1288 mm entry walkway, travertine entry cabinet, living sofa, and balcony.',
+    cam: { pos: [2.14, 1.45, 2.40], target: [4.35, 1.08, 1.35], fov: lensToVfov(20), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
+  },
+  {
+    folder: 'compact',
+    file: '07_compact_35mm_dining_to_balcony.jpg',
+    lensMm: 35,
     zone: 'Whole Living & Dining',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'noon',
-    lightingLabel: 'South Sun',
-    title: 'Whole Living & Dining (from Balcony) · Compact · South Sun',
-    caption: 'Full-depth view from the south balcony glass door across the sofa, TV wall, compact dining set, entry cabinet, and open kitchen.',
-    cam: { pos: [7.12, 1.54, 1.48], target: [2.55, 1.08, 1.55], fov: 72, ceiling: true, doors: true, wallMode: 'full', lighting: 'noon' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Dining-to-Balcony Sightline · 35 mm · Golden Hour',
+    caption: '35 mm natural sightline from the open kitchen edge across the dining table and living room toward the golden-hour balcony.',
+    cam: { pos: [2.04, 1.44, 1.90], target: [6.95, 1.12, 1.54], fov: lensToVfov(35), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '10_whole_living_from_balcony_expanded_south_sun.jpg',
-    zone: 'Whole Living & Dining',
-    table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'noon',
-    lightingLabel: 'South Sun',
-    title: 'Whole Living & Dining (from Balcony) · Expanded · South Sun',
-    caption: 'Full-depth view from the balcony with the dining table expanded to 1.4 × 0.7 m (4 seats), keeping a clean open-plan flow.',
-    cam: { pos: [7.12, 1.54, 1.48], target: [2.55, 1.08, 1.55], fov: 72, ceiling: true, doors: true, wallMode: 'full', lighting: 'noon' },
-  },
-  {
-    file: '11_whole_living_from_balcony_expanded_golden.jpg',
-    zone: 'Whole Living & Dining',
-    table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'golden',
-    lightingLabel: 'Golden Hour',
-    title: 'Whole Living & Dining (from Balcony) · Expanded · Golden Hour',
-    caption: 'Golden-hour warmth across the entire 5.3 m living-dining hall with the expanded 4-seat dining area.',
-    cam: { pos: [7.12, 1.54, 1.48], target: [2.55, 1.08, 1.55], fov: 72, ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
-  },
-  {
-    file: '12_whole_living_from_balcony_compact_evening.jpg',
+    folder: 'compact',
+    file: '08_compact_18mm_whole_living_from_balcony.jpg',
+    lensMm: 18,
     zone: 'Whole Living & Dining',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'evening',
-    lightingLabel: 'Evening',
-    title: 'Whole Living & Dining (from Balcony) · Compact · Evening',
-    caption: 'Evening lighting atmosphere across the whole living and dining space: floor lamp, 3-head walnut glass pendant, and warm cabinet LEDs.',
-    cam: { pos: [7.12, 1.54, 1.48], target: [2.55, 1.08, 1.55], fov: 72, ceiling: true, doors: true, wallMode: 'full', lighting: 'evening' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Whole Living & Dining (Balcony End) · 18 mm · Golden Hour',
+    caption: '18 mm ultra-wide architectural shot from the balcony glass door sweeping across the sofa, TV wall, compact dining area, entry cabinet, and open kitchen.',
+    cam: { pos: [7.14, 1.50, 1.48], target: [2.55, 1.08, 1.55], fov: lensToVfov(18), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '13_whole_living_from_foyer_compact_morning.jpg',
+    folder: 'compact',
+    file: '09_compact_24mm_living_diagonal_sofa_corner.jpg',
+    lensMm: 24,
     zone: 'Whole Living & Dining',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'morning',
-    lightingLabel: 'Morning',
-    title: 'Whole Living & Dining (from Entry) · Compact · Morning',
-    caption: 'Arrival perspective from the foyer looking past the entry cabinet and compact dining table toward the living sofa and sunlit balcony.',
-    cam: { pos: [1.98, 1.48, 1.24], target: [6.80, 1.08, 1.62], fov: 65, ceiling: true, doors: true, wallMode: 'full', lighting: 'morning' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Living & Dining Diagonal (Sofa Side) · 24 mm · Golden Hour',
+    caption: '24 mm diagonal framing from the balcony-sofa corner showcasing the living rug, fluted TV console, compact dining set, and 3-head pendant.',
+    cam: { pos: [6.98, 1.48, 0.72], target: [2.95, 1.06, 2.26], fov: lensToVfov(24), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '14_whole_living_from_foyer_expanded_evening.jpg',
+    folder: 'compact',
+    file: '10_compact_24mm_living_diagonal_tv_corner.jpg',
+    lensMm: 24,
     zone: 'Whole Living & Dining',
-    table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'evening',
-    lightingLabel: 'Evening',
-    title: 'Whole Living & Dining (from Entry) · Expanded · Evening',
-    caption: 'Evening arrival view with the expanded 1.4 × 0.7 m dining table, glowing 3-head pendant, and warm living room lighting.',
-    cam: { pos: [1.98, 1.48, 1.24], target: [6.80, 1.08, 1.62], fov: 65, ceiling: true, doors: true, wallMode: 'full', lighting: 'evening' },
+    table: 'compact',
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Living & Entry Diagonal (TV Side) · 24 mm · Golden Hour',
+    caption: 'Opposite 24 mm diagonal from the TV-balcony corner highlighting the oatmeal sofa, floor lamp, 1600 mm entry cabinet, and dining zone.',
+    cam: { pos: [6.98, 1.48, 2.42], target: [3.15, 1.08, 1.12], fov: lensToVfov(24), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
-
-  // --- PART C: Elevated Layout Overview (Compact vs Expanded) ---
   {
-    file: '15_overview_living_dining_compact_south_sun.jpg',
+    folder: 'compact',
+    file: '11_compact_20mm_whole_living_from_foyer.jpg',
+    lensMm: 20,
+    zone: 'Whole Living & Dining',
+    table: 'compact',
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Whole Living & Dining (Entry View) · 20 mm · Golden Hour',
+    caption: '20 mm arrival view from the foyer past the entry cabinet and compact dining table toward the sunlit living room and balcony.',
+    cam: { pos: [1.98, 1.48, 1.24], target: [6.80, 1.08, 1.62], fov: lensToVfov(20), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
+  },
+  {
+    folder: 'compact',
+    file: '12_compact_28mm_elevated_overview.jpg',
+    lensMm: 28,
     zone: 'Layout Overview',
     table: 'compact',
-    tableLabel: '0.9 × 0.7 m (Compact)',
-    lighting: 'noon',
-    lightingLabel: 'South Sun',
-    title: 'Living & Dining 3D Overview · Compact 0.9 × 0.7 m · South Sun',
-    caption: 'Elevated cutaway overview of the entire living & dining layout showing the 0.9 × 0.7 m table footprint, 1 cm wall gap, and open circulation.',
-    cam: { pos: [7.65, 4.95, 1.52], target: [3.65, 0.55, 1.62], fov: 56, ceiling: false, doors: true, wallMode: 'auto', lighting: 'noon' },
+    tableLabel: 'Compact 0.9×0.7 m',
+    title: 'Living & Dining 3D Overview · 28 mm · Golden Hour',
+    caption: 'Elevated 28 mm 3/4 cutaway overview showing the compact 0.9×0.7 m footprint, 1 cm wall gap, and generous open-plan walkways.',
+    cam: { pos: [8.45, 5.55, 1.52], target: [3.85, 0.55, 1.62], fov: lensToVfov(28), ceiling: false, doors: true, wallMode: 'auto', lighting: 'golden' },
+  },
+
+  // =========================================================================
+  // EXPANDED (1.4 x 0.7 m, 4 chairs) — 6 Matching Golden Hour angles
+  // =========================================================================
+  {
+    folder: 'expanded',
+    file: '01_expanded_24mm_dining_hero_3quarter.jpg',
+    lensMm: 24,
+    zone: 'Dining Area',
+    table: 'expanded',
+    tableLabel: 'Expanded 1.4×0.7 m',
+    title: 'Dining Hero 3/4 · 24 mm · Golden Hour',
+    caption: '24 mm architectural 3/4 view with the +50 cm travertine leaf extended (1.4×0.7 m, 4 Muji oak chairs, 1 cm wall gap).',
+    cam: { pos: [5.18, 1.46, 1.32], target: [2.85, 1.02, 2.34], fov: lensToVfov(24), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
   },
   {
-    file: '16_overview_living_dining_expanded_south_sun.jpg',
+    folder: 'expanded',
+    file: '02_expanded_35mm_dining_natural_eye.jpg',
+    lensMm: 35,
+    zone: 'Dining Area',
+    table: 'expanded',
+    tableLabel: 'Expanded 1.4×0.7 m',
+    title: 'Dining Natural Eye-Level · 35 mm · Golden Hour',
+    caption: '35 mm natural eye-level view showing the full 1.4 m expanded table length and 4-seat spacing under the 3-head pendant.',
+    cam: { pos: [5.68, 1.42, 1.56], target: [3.05, 1.04, 2.36], fov: lensToVfov(35), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
+  },
+  {
+    folder: 'expanded',
+    file: '03_expanded_20mm_dining_entry_cabinet.jpg',
+    lensMm: 20,
+    zone: 'Dining Area',
+    table: 'expanded',
+    tableLabel: 'Expanded 1.4×0.7 m',
+    title: 'Dining & 1600 mm Entry Cabinet · 20 mm · Golden Hour',
+    caption: '20 mm wide view showing the expanded 1.4×0.7 m table with 788 mm clear passage beside the travertine entry cabinet.',
+    cam: { pos: [2.14, 1.45, 2.40], target: [4.35, 1.08, 1.35], fov: lensToVfov(20), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
+  },
+  {
+    folder: 'expanded',
+    file: '04_expanded_18mm_whole_living_from_balcony.jpg',
+    lensMm: 18,
+    zone: 'Whole Living & Dining',
+    table: 'expanded',
+    tableLabel: 'Expanded 1.4×0.7 m',
+    title: 'Whole Living & Dining (Balcony End) · 18 mm · Golden Hour',
+    caption: '18 mm ultra-wide full-hall view from the balcony with the expanded 4-seat dining layout in warm Golden Hour light.',
+    cam: { pos: [7.14, 1.50, 1.48], target: [2.55, 1.08, 1.55], fov: lensToVfov(18), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
+  },
+  {
+    folder: 'expanded',
+    file: '05_expanded_20mm_whole_living_from_foyer.jpg',
+    lensMm: 20,
+    zone: 'Whole Living & Dining',
+    table: 'expanded',
+    tableLabel: 'Expanded 1.4×0.7 m',
+    title: 'Whole Living & Dining (Entry View) · 20 mm · Golden Hour',
+    caption: '20 mm arrival perspective from the foyer past the expanded 1.4×0.7 m table and glowing pendant toward the living room & balcony.',
+    cam: { pos: [1.98, 1.48, 1.24], target: [6.80, 1.08, 1.62], fov: lensToVfov(20), ceiling: true, doors: true, wallMode: 'full', lighting: 'golden' },
+  },
+  {
+    folder: 'expanded',
+    file: '06_expanded_28mm_elevated_overview.jpg',
+    lensMm: 28,
     zone: 'Layout Overview',
     table: 'expanded',
-    tableLabel: '1.4 × 0.7 m (Expanded)',
-    lighting: 'noon',
-    lightingLabel: 'South Sun',
-    title: 'Living & Dining 3D Overview · Expanded 1.4 × 0.7 m · South Sun',
-    caption: 'Same elevated cutaway with the table expanded to 1.4 × 0.7 m (4 seats), keeping the 1 cm wall gap and clear 788 mm entry walkway.',
-    cam: { pos: [7.65, 4.95, 1.52], target: [3.65, 0.55, 1.62], fov: 56, ceiling: false, doors: true, wallMode: 'auto', lighting: 'noon' },
+    tableLabel: 'Expanded 1.4×0.7 m',
+    title: 'Living & Dining 3D Overview · 28 mm · Golden Hour',
+    caption: 'Elevated 28 mm 3/4 cutaway overview showing the expanded 1.4×0.7 m footprint, 4 chairs, 1 cm wall gap, and 788 mm entry passage.',
+    cam: { pos: [8.45, 5.55, 1.52], target: [3.85, 0.55, 1.62], fov: lensToVfov(28), ceiling: false, doors: true, wallMode: 'auto', lighting: 'golden' },
   },
 ];
 
 function buildAlbumHtml() {
-  const cards = SHOTS.map((s, idx) => `
-    <article class="card" data-zone="${s.zone}" data-table="${s.table}" data-lighting="${s.lighting}">
-      <a class="thumb" href="photos/living-dining-album/${s.file}" target="_blank" rel="noopener">
-        <img src="photos/living-dining-album/${s.file}" alt="${s.title}" loading="${idx < 4 ? 'eager' : 'lazy'}" />
-        <span class="badge">${String(idx + 1).padStart(2, '0')} · ${s.tableLabel} · ${s.lightingLabel}</span>
-      </a>
-      <div class="meta">
-        <h3>${s.title}</h3>
-        <p>${s.caption}</p>
+  const renderSection = (folder, heading, subtitle) => {
+    const list = SHOTS.filter((s) => s.folder === folder);
+    const cards = list.map((s, idx) => `
+      <article class="card" data-folder="${s.folder}" data-lens="${s.lensMm}">
+        <a class="thumb" href="photos/living-dining-album/${s.folder}/${s.file}" target="_blank" rel="noopener">
+          <img src="photos/living-dining-album/${s.folder}/${s.file}" alt="${s.title}" loading="${folder === 'compact' && idx < 4 ? 'eager' : 'lazy'}" />
+          <span class="badge">${String(idx + 1).padStart(2, '0')} · ${s.lensMm} mm · ${s.tableLabel}</span>
+        </a>
+        <div class="meta">
+          <h3>${s.title}</h3>
+          <p>${s.caption}</p>
+        </div>
+      </article>`).join('\n');
+
+    return `
+    <section class="folder-section" data-section="${folder}">
+      <div class="section-head">
+        <h2>${heading}</h2>
+        <span>${subtitle}</span>
       </div>
-    </article>`).join('\n');
+      <div class="grid">
+${cards}
+      </div>
+    </section>`;
+  };
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>eResidence 3 Flat 19A — Living & Dining Album</title>
+  <title>eResidence 3 Flat 19A — Living & Dining Golden Hour Album</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -225,7 +273,7 @@ function buildAlbumHtml() {
       padding: 24px;
     }
     header {
-      max-width: 1400px;
+      max-width: 1420px;
       margin: 0 auto 20px;
       display: flex;
       flex-wrap: wrap;
@@ -236,7 +284,7 @@ function buildAlbumHtml() {
       padding-bottom: 16px;
     }
     h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-    .sub { font-size: 13px; color: #9ca3af; margin-top: 4px; }
+    .sub { font-size: 13px; color: #d6c3a5; margin-top: 4px; }
     .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
     .nav-links a {
       text-decoration: none;
@@ -250,19 +298,14 @@ function buildAlbumHtml() {
     }
     .nav-links a:hover { background: rgba(255,255,255,0.16); }
     .filters {
-      max-width: 1400px;
-      margin: 0 auto 20px;
+      max-width: 1420px;
+      margin: 0 auto 24px;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
     }
-    .filter-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-right: 14px;
-    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; margin-right: 12px; }
     .pill {
       background: rgba(255,255,255,0.07);
       border: 1px solid rgba(255,255,255,0.14);
@@ -273,14 +316,25 @@ function buildAlbumHtml() {
       cursor: pointer;
     }
     .pill.active {
-      background: #0284c7;
-      border-color: #38bdf8;
+      background: #b45309;
+      border-color: #f59e0b;
       color: #fff;
       font-weight: 600;
     }
+    .folder-section { max-width: 1420px; margin: 0 auto 36px; }
+    .folder-section.hidden { display: none; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    .section-head h2 { font-size: 18px; color: #fde68a; }
+    .section-head span { font-size: 13px; color: #9ca3af; }
     .grid {
-      max-width: 1400px;
-      margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
       gap: 18px;
@@ -301,14 +355,14 @@ function buildAlbumHtml() {
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(12, 16, 22, 0.82);
+      background: rgba(16, 13, 10, 0.82);
       backdrop-filter: blur(6px);
-      color: #f9fafb;
+      color: #fef3c7;
       font-size: 11px;
       font-weight: 600;
       padding: 4px 9px;
       border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
     }
     .meta { padding: 12px 14px 14px; }
     .meta h3 { font-size: 14px; font-weight: 600; color: #f9fafb; margin-bottom: 4px; }
@@ -322,8 +376,8 @@ function buildAlbumHtml() {
 <body>
   <header>
     <div>
-      <h1>Living & Dining Album · eResidence 3 Flat 19A</h1>
-      <div class="sub">16 Full-HD renders · Expandable 0.9×0.7 m ↔ 1.4×0.7 m Travertine Table (1 cm wall gap) · 3-Head Walnut Glass Pendant · 4 Lighting Moods</div>
+      <h1>Living & Dining Golden Hour Album · eResidence 3 Flat 19A</h1>
+      <div class="sub">18 Full-HD Golden Hour renders · Organized into Compact (0.9×0.7 m) &amp; Expanded (1.4×0.7 m) folders · Multi-lens 18 mm – 60 mm</div>
     </div>
     <nav class="nav-links">
       <a href="index.html">← 3D Viewer</a>
@@ -334,36 +388,46 @@ function buildAlbumHtml() {
   </header>
 
   <div class="filters">
-    <div class="filter-group" data-group="table">
-      <button class="pill active" data-val="all">All Tables</button>
-      <button class="pill" data-val="compact">Compact 0.9×0.7m</button>
-      <button class="pill" data-val="expanded">Expanded 1.4×0.7m</button>
+    <div class="filter-group" data-group="folder">
+      <button class="pill active" data-val="all">All Folders (18)</button>
+      <button class="pill" data-val="compact">Compact 0.9×0.7m (12)</button>
+      <button class="pill" data-val="expanded">Expanded 1.4×0.7m (6)</button>
     </div>
-    <div class="filter-group" data-group="lighting">
-      <button class="pill active" data-val="all">All Lighting</button>
-      <button class="pill" data-val="morning">Morning</button>
-      <button class="pill" data-val="noon">South Sun</button>
-      <button class="pill" data-val="golden">Golden Hour</button>
-      <button class="pill" data-val="evening">Evening</button>
+    <div class="filter-group" data-group="lens">
+      <button class="pill active" data-val="all">All Lenses</button>
+      <button class="pill" data-val="18">18 mm</button>
+      <button class="pill" data-val="20">20 mm</button>
+      <button class="pill" data-val="24">24 mm</button>
+      <button class="pill" data-val="28">28 mm</button>
+      <button class="pill" data-val="35">35 mm</button>
+      <button class="pill" data-val="50">50 mm</button>
+      <button class="pill" data-val="60">60 mm</button>
     </div>
   </div>
 
-  <main class="grid">
-${cards}
+  <main>
+${renderSection('compact', 'Compact Folder · 0.9 × 0.7 m (12 Photos)', 'Golden Hour · Multi-lens 18 mm, 20 mm, 24 mm, 28 mm, 35 mm, 50 mm, 60 mm')}
+${renderSection('expanded', 'Expanded Folder · 1.4 × 0.7 m (6 Photos)', 'Golden Hour · Matching 18 mm, 20 mm, 24 mm, 28 mm, 35 mm angles')}
   </main>
 
   <script>
-    const state = { table: 'all', lighting: 'all' };
+    const state = { folder: 'all', lens: 'all' };
     document.querySelectorAll('.filter-group').forEach(grp => {
       const key = grp.dataset.group;
       grp.querySelectorAll('.pill').forEach(btn => {
         btn.addEventListener('click', () => {
           state[key] = btn.dataset.val;
           grp.querySelectorAll('.pill').forEach(b => b.classList.toggle('active', b === btn));
-          document.querySelectorAll('.card').forEach(c => {
-            const okTable = state.table === 'all' || c.dataset.table === state.table;
-            const okLight = state.lighting === 'all' || c.dataset.lighting === state.lighting;
-            c.classList.toggle('hidden', !(okTable && okLight));
+          document.querySelectorAll('.folder-section').forEach(sec => {
+            const folderOk = state.folder === 'all' || sec.dataset.section === state.folder;
+            let visibleCount = 0;
+            sec.querySelectorAll('.card').forEach(c => {
+              const lensOk = state.lens === 'all' || c.dataset.lens === state.lens;
+              const show = folderOk && lensOk;
+              c.classList.toggle('hidden', !show);
+              if (show) visibleCount++;
+            });
+            sec.classList.toggle('hidden', visibleCount === 0);
           });
         });
       });
@@ -377,7 +441,7 @@ const { server, port } = await startStaticServer({
   dist: path.join(__dirname, 'dist'),
   plates: path.join(__dirname, 'dist'),
 });
-const { chrome, ws, cdp } = await launchChromeCDP(9237, W, H);
+const { chrome, ws, cdp } = await launchChromeCDP(9238, W, H);
 
 try {
   await cdp('Page.enable');
@@ -394,12 +458,12 @@ try {
     const res = await cdp('Runtime.evaluate', { expression: expr, returnByValue: true });
     const dataUrl = res?.result?.value;
     if (!dataUrl || !dataUrl.startsWith('data:image/jpeg')) {
-      throw new Error(`Failed rendering ${s.file}: ${JSON.stringify(res)}`);
+      throw new Error(`Failed rendering ${s.folder}/${s.file}: ${JSON.stringify(res)}`);
     }
     const buf = Buffer.from(dataUrl.split(',')[1], 'base64');
-    fs.writeFileSync(path.join(outDir, s.file), buf);
-    fs.writeFileSync(path.join(distOutDir, s.file), buf);
-    console.log(`Rendered ${s.file} (${(buf.length / 1024).toFixed(1)} KB)`);
+    fs.writeFileSync(path.join(baseOutDir, s.folder, s.file), buf);
+    fs.writeFileSync(path.join(baseDistDir, s.folder, s.file), buf);
+    console.log(`Rendered ${s.folder}/${s.file} (${s.lensMm}mm, fov ${s.cam.fov}°, ${(buf.length / 1024).toFixed(1)} KB)`);
   }
 
   const html = buildAlbumHtml();
