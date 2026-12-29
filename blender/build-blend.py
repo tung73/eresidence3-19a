@@ -175,7 +175,13 @@ def upgrade_materials():
             make_arch_glass(mat, tint=(0.82, 0.72, 0.60, 1.0), refl_strength=0.16, rough=0.025)
             continue
         if base == "pendantGlass":
-            make_arch_glass(mat, tint=(0.98, 0.93, 0.84, 1.0), refl_strength=0.22, rough=0.09)
+            # Warm frosted opal milk-glass globes (soft self-illuminated creamy spheres)
+            set_input_safe(bsdf, "Base Color", (0.99, 0.96, 0.90, 1.0))
+            set_input_safe(bsdf, "Roughness", 0.24)
+            set_input_safe(bsdf, "Coat Weight", 0.25)
+            set_input_safe(bsdf, "Coat Roughness", 0.12)
+            set_input_safe(bsdf, "Emission Color", (1.0, 0.93, 0.78, 1.0))
+            set_input_safe(bsdf, "Emission Strength", 2.6)
             continue
         if base == "glassBalustrade":
             make_arch_glass(mat, tint=(0.84, 0.94, 0.98, 1.0), refl_strength=0.18, rough=0.03)

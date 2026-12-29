@@ -332,8 +332,9 @@ function buildExpandableTravertineDiningTable(parent, mats) {
   return { root, setExpanded, cx, czCompact: zWall - lenCompact * 0.5, czExpanded: zWall - lenExpanded * 0.5 };
 }
 
-// Neo-Chinese / Nordic 3-Head Walnut Wood & Glass Dining Pendant Light
-// (新中式餐厅吊灯三头胡桃木色玻璃吊灯) centered above the dining table.
+// Neo-Chinese / Nordic 3-Head Curved Walnut Bow & Opal Glass Globe Dining Pendant
+// Compact rounded walnut ceiling canopy · 3 fanned silver suspension wires ·
+// gracefully arched solid walnut bow bar · 3 warm frosted milk-glass globes.
 function buildDiningPendantLight(parent, mats) {
   const g = new THREE.Group();
   g.name = 'DiningPendant_WalnutGlass3Head';
@@ -341,57 +342,128 @@ function buildDiningPendantLight(parent, mats) {
 
   const b = new MeshBatcher();
   const cx = mm(3300);
-  const cz = mm(2280);     // Centered above dining table zone (covers both 0.9 m & 1.4 m layouts)
+  const cz = mm(2300);     // Centered above dining table zone (120 mm clear of W_BATH_TOP wall)
   const ceilY = 2.850;     // Living/Dining ceiling height
-  const barLenZ = 0.720;   // 720 mm linear solid walnut canopy bar aligned with table axis
-  const barWidX = 0.096;
-  const barH = 0.036;
 
-  // 1. Solid walnut wood (胡桃木色) linear ceiling canopy bar with subtle brass trim plate
-  b.addBox(cx - barWidX * 0.5, cx + barWidX * 0.5, ceilY - barH, ceilY, cz - barLenZ * 0.5, cz + barLenZ * 0.5, mats.walnutWood, { tile: 0.6, woodUV: true, cast: false });
-  b.addBox(cx - barWidX * 0.44, cx + barWidX * 0.44, ceilY - barH - 0.004, ceilY - barH, cz - barLenZ * 0.47, cz + barLenZ * 0.47, mats.brassAccent, { cast: false });
+  // 1. Compact pill-shaped solid walnut ceiling canopy (220 mm L × 74 mm W × 28 mm H)
+  const canopyLenZ = 0.220;
+  const canopyWidX = 0.074;
+  const canopyH = 0.028;
+  const canopyBotY = ceilY - canopyH;
+  addRoundedSlab(g, cx, canopyBotY, cz, canopyWidX, canopyH, canopyLenZ, 0.024, mats.walnutWood);
 
-  // 2. Three suspended walnut + glass lantern/bell pendant heads (bottom at Y = 1.54 m, ~79 cm above 75 cm tabletop)
-  const headOffsetsZ = [-0.24, 0.0, 0.24];
-  const cordTopY = ceilY - barH - 0.004;
-  const capTopY = 1.745;
+  // Subtle dark trim plate under canopy + 3 chrome cable-grip ferrules
+  const canopyWireZs = [-0.076, 0.0, 0.076];
+  for (const dz of canopyWireZs) {
+    b.addCyl(0.007, 0.0055, 0.014, cx, canopyBotY - 0.007, cz + dz, mats.chrome, { seg: 12, cast: false });
+  }
 
-  // Seamless blown-glass bell/lantern shade profile (LatheGeometry, open-ended, zero internal discs)
-  const shadeProfile = [
-    new THREE.Vector2(0.036, 0.128),
-    new THREE.Vector2(0.044, 0.118),
-    new THREE.Vector2(0.068, 0.088),
-    new THREE.Vector2(0.084, 0.052),
-    new THREE.Vector2(0.086, 0.022),
-    new THREE.Vector2(0.079, 0.000),
-  ];
-  const shadeGeom = new THREE.LatheGeometry(shadeProfile, 28);
-  shadeGeom.computeVertexNormals();
+  // 2. Gracefully curved solid walnut wood arch / bow bar (780 mm span along Z)
+  const halfSpan = 0.390;
+  const archApexBotY = 1.805;
+  const archDroop = 0.092;
+  const archThickCenter = 0.022;
+  const archThickTip = 0.015;
+  const archWidthX = 0.036;
 
-  for (const dz of headOffsetsZ) {
-    const hz = cz + dz;
-    // Brass ceiling strain-relief grommet + slim black braided suspension cord
-    b.addCyl(0.011, 0.014, 0.018, cx, cordTopY - 0.009, hz, mats.brassAccent, { seg: 12, cast: false });
-    const cordH = cordTopY - capTopY;
-    b.addCyl(0.0035, 0.0035, cordH, cx, capTopY + cordH * 0.5, hz, mats.aluminumFrame, { seg: 8, cast: false });
+  const archBotY = (dz) => {
+    const t = dz / halfSpan;
+    return archApexBotY - archDroop * t * t;
+  };
+  const archThick = (dz) => {
+    const t = Math.abs(dz) / halfSpan;
+    return archThickCenter - (archThickCenter - archThickTip) * t * t;
+  };
+  const archTopY = (dz) => archBotY(dz) + archThick(dz);
 
-    // Turned walnut wood upper holder / neck (胡桃木实木灯头)
-    b.addCyl(0.012, 0.018, 0.030, cx, capTopY - 0.015, hz, mats.brassAccent, { seg: 14, cast: false });
-    b.addCyl(0.022, 0.036, 0.052, cx, capTopY - 0.052, hz, mats.walnutWood, { seg: 18, cast: false });
-    b.addCyl(0.038, 0.038, 0.010, cx, capTopY - 0.082, hz, mats.brassAccent, { seg: 18, cast: false });
+  // Build smooth curved bow in (Z, Y) plane, then extrude along X
+  const segs = 32;
+  const bowShape = new THREE.Shape();
+  for (let i = 0; i <= segs; i++) {
+    const u = -1 + (2 * i) / segs;
+    const dz = u * halfSpan;
+    const yTop = archTopY(dz);
+    if (i === 0) bowShape.moveTo(dz, yTop);
+    else bowShape.lineTo(dz, yTop);
+  }
+  for (let i = segs; i >= 0; i--) {
+    const u = -1 + (2 * i) / segs;
+    const dz = u * halfSpan;
+    bowShape.lineTo(dz, archBotY(dz));
+  }
+  bowShape.closePath();
 
-    // Seamless blown-glass lantern/bell shade (玻璃灯罩, ~172 mm diameter, Y = 1.535..1.663)
-    const shadeMesh = new THREE.Mesh(shadeGeom, mats.pendantGlass);
-    shadeMesh.position.set(cx, 1.535, hz);
-    shadeMesh.castShadow = false;
-    shadeMesh.receiveShadow = false;
-    g.add(shadeMesh);
+  const bowGeom = new THREE.ExtrudeGeometry(bowShape, {
+    depth: archWidthX,
+    bevelEnabled: true,
+    bevelThickness: 0.0025,
+    bevelSize: 0.0025,
+    bevelSegments: 2,
+    curveSegments: 12,
+  });
+  // Map ExtrudeGeometry (shape X=dz, shape Y=worldY, extrude Z=0..archWidthX) -> world (X=cx±w/2, Y=worldY, Z=cz+dz)
+  bowGeom.translate(0, 0, -archWidthX * 0.5);
+  bowGeom.rotateY(-Math.PI / 2);
+  bowGeom.computeVertexNormals();
+  const posAttr = bowGeom.attributes.position;
+  const uvAttr = bowGeom.attributes.uv;
+  for (let i = 0; i < posAttr.count; i++) {
+    uvAttr.setXY(i, posAttr.getZ(i) * 1.4, posAttr.getY(i) * 1.4);
+  }
+  uvAttr.needsUpdate = true;
 
-    // Subtle thin walnut accent collar band around crown of glass shade
-    b.addCyl(0.040, 0.040, 0.008, cx, 1.660, hz, mats.walnutWood, { seg: 18, cast: false });
+  const bowMesh = new THREE.Mesh(bowGeom, mats.walnutWood);
+  bowMesh.position.set(cx, 0, cz);
+  bowMesh.castShadow = true;
+  bowMesh.receiveShadow = true;
+  g.add(bowMesh);
 
-    // Warm 3000K glowing frosted inner LED bulb globe inside the glass shade
-    b.addSphere(0.026, cx, 1.602, hz, mats.emissiveWarm, { wSeg: 14, hSeg: 10, cast: false });
+  // 3. Three thin tensioned steel suspension wires (fanned from canopy to curved bow)
+  //    + Three large warm frosted opal-white milk-glass globes following the bow curve
+  const globeOffsetsZ = [-0.242, 0.0, 0.242];
+  const globeR = 0.083; // 166 mm diameter spherical milk-glass globes
+  const wireStartY = canopyBotY - 0.012;
+  const upVec = new THREE.Vector3(0, 1, 0);
+
+  for (let i = 0; i < 3; i++) {
+    const topZ = cz + canopyWireZs[i];
+    const dz = globeOffsetsZ[i];
+    const botZ = cz + dz;
+    const topArchY = archTopY(dz);
+    const botArchY = archBotY(dz);
+
+    // Angled slim steel suspension wire
+    const p0 = new THREE.Vector3(cx, wireStartY, topZ);
+    const p1 = new THREE.Vector3(cx, topArchY + 0.006, botZ);
+    const dir = new THREE.Vector3().subVectors(p1, p0);
+    const wireLen = dir.length();
+    const wireGeom = new THREE.CylinderGeometry(0.0018, 0.0018, wireLen, 8);
+    const wireMesh = new THREE.Mesh(wireGeom, mats.chrome);
+    wireMesh.position.copy(p0).addScaledVector(dir, 0.5);
+    wireMesh.quaternion.setFromUnitVectors(upVec, dir.clone().normalize());
+    wireMesh.castShadow = false;
+    g.add(wireMesh);
+
+    // Chrome top lock-nut on the walnut bow + chrome globe socket collar underneath
+    const slope = (-2 * archDroop * dz) / (halfSpan * halfSpan);
+    const tiltX = Math.atan(slope); // Rotation around X tilts the local Y axis along the arch normal
+    const topNut = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.0065, 0.014, 12), mats.chrome);
+    topNut.position.set(cx, topArchY + 0.005, botZ);
+    topNut.rotation.x = -tiltX;
+    g.add(topNut);
+
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.014, 18), mats.chrome);
+    collar.position.set(cx, botArchY - 0.004, botZ);
+    collar.rotation.x = -tiltX;
+    g.add(collar);
+
+    // Spherical warm frosted opal milk-glass globe (166 mm dia) tucked snugly beneath the curved walnut arch
+    const globeCenterY = botArchY - globeR - 0.004;
+    const globeMesh = new THREE.Mesh(new THREE.SphereGeometry(globeR, 28, 22), mats.pendantGlass);
+    globeMesh.position.set(cx, globeCenterY, botZ);
+    globeMesh.castShadow = false;
+    globeMesh.receiveShadow = false;
+    g.add(globeMesh);
   }
 
   b.flush(g, 'DiningPendant');
