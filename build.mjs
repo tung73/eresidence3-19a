@@ -454,6 +454,7 @@ const html = `<!DOCTYPE html>
       <div class="glass-card toolbar-row" role="group" aria-label="Architecture and interior toggles">
         <a href="./video.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;border-color:rgba(232,206,164,0.45);color:#f4dec0;">▶ Video Tour</a>
         <a href="./kitchen-album.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;border-color:rgba(147,197,253,0.45);color:#dbeafe;">Kitchen Album</a>
+        <a href="./living-dining-album.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;border-color:rgba(167,243,208,0.45);color:#d1fae5;">Living &amp; Dining Album</a>
         <a href="./gallery.html" class="pill-btn" style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;">20 Photos</a>
         <button id="btn-nav-pad" class="pill-btn is-active" type="button">Move Pad</button>
         <button id="btn-walls" class="pill-btn is-active" type="button">Walls: Auto</button>
