@@ -234,53 +234,169 @@ function addRoundedSlab(parent, cx, y0, cz, width, thickness, depth, radius, mat
   return mesh;
 }
 
-// Light-oak dining table with marble top, thick square legs, and rounded corners.
-// Plan size: 950 × 800 mm, rotated so the 800 mm short side faces the side wall.
-function buildMarbleDiningTable(parent, mats) {
-  const g = new THREE.Group();
-  g.name = 'DiningTable_MarbleOak';
-  g.userData.isFurniture = true;
+// Expandable Natural-Oak & Travertine Sintered-Stone (洞石岩板) Dining Table.
+// Compact:  0.90 × 0.70 m (short 0.70 m side 1 cm from W_BATH_TOP, 2 Muji chairs on long sides).
+// Expanded: 1.40 × 0.70 m (+0.50 m telescoping leaf toward -Z, 4 Muji chairs on long sides).
+function buildExpandableTravertineDiningTable(parent, mats) {
+  const root = new THREE.Group();
+  root.name = 'DiningTable_TravertineExpandable';
+  root.userData.isFurniture = true;
 
-  const len = mm(800);
-  const wid = mm(950);
-  // Short side close to the bathroom side wall (Z=2800); long axis runs away from the wall.
-  // 10 mm gap to the wall face so the table does not overlap the partition.
-  // Moved 150 mm farther from the kitchen (kitchen threshold X=1950).
+  const widX = mm(700);          // 0.70 m short side facing W_BATH_TOP
+  const lenCompact = mm(900);    // 0.90 m compact length
+  const lenExpanded = mm(1400);  // 1.40 m expanded length (+0.50 m leaf)
   const cx = mm(3300);
-  const cz = mm(2315);
-  const x0 = cx - len * 0.5;
-  const x1 = cx + len * 0.5;
-  const z0 = cz - wid * 0.5;
-  const z1 = cz + wid * 0.5;
+  const zWall = mm(2790);        // 10 mm gap to bathroom partition wall (Z = 2800 mm)
+  const x0 = cx - widX * 0.5;
+  const x1 = cx + widX * 0.5;
 
-  const topT = 0.018;
-  const topY = 0.730;
-  const apronH = 0.058;
+  const topY = 0.750;            // Standard 750 mm dining table height
+  const topT = 0.016;            // Sleek 16 mm travertine sintered-stone slab
+  const apronH = 0.052;
   const apronY1 = topY - topT;
   const apronY0 = apronY1 - apronH;
-  const leg = 0.082;
-  const inset = 0.016;
-  const cornerR = 0.048;
+  const legW = 0.058;            // Modern tapered-feel solid natural-oak square legs
+  const legInset = 0.022;
+  const cornerR = 0.044;
 
-  const shadow = new MeshBatcher();
-  shadow.addFloorContactShadow(x0 - 0.05, x1 + 0.05, z0 - 0.05, z1 + 0.05, 0.0025, mats.contactShadow);
-  shadow.flush(g, 'DiningTableShadow');
+  function buildStateGroup(isExpanded) {
+    const g = new THREE.Group();
+    g.name = isExpanded ? 'DiningTable_Expanded_1400x700' : 'DiningTable_Compact_900x700';
+    g.userData.isFurniture = true;
 
-  addRoundedSlab(g, cx, topY - topT, cz, len, topT, wid, cornerR, mats.marbleWhite);
-  addRoundedSlab(g, cx, apronY0, cz, len - 0.024, apronH, wid - 0.024, cornerR - 0.010, mats.mujiOak);
+    const lenZ = isExpanded ? lenExpanded : lenCompact;
+    const z1 = zWall;
+    const z0 = z1 - lenZ;
+    const cz = (z0 + z1) * 0.5;
 
-  const oak = new MeshBatcher();
-  const legXs = [x0 + inset, x1 - inset - leg];
-  const legZs = [z0 + inset, z1 - inset - leg];
-  for (const lx of legXs) {
-    for (const lz of legZs) {
-      oak.addBox(lx, lx + leg, 0, apronY0, lz, lz + leg, mats.mujiOak, { tile: 0.55, woodUV: true });
+    const shadow = new MeshBatcher();
+    shadow.addFloorContactShadow(x0 - 0.05, x1 + 0.05, z0 - 0.05, z1 + 0.05, 0.0025, mats.contactShadow);
+    shadow.flush(g, isExpanded ? 'DiningTableShadowExpanded' : 'DiningTableShadowCompact');
+
+    // Travertine sintered-stone (洞石岩板) tabletop with rounded corners
+    addRoundedSlab(g, cx, topY - topT, cz, widX, topT, lenZ, cornerR, mats.travertineTableTop);
+    // Recessed natural-oak (原木色) apron frame under tabletop
+    addRoundedSlab(g, cx, apronY0, cz, widX - 0.032, apronH, lenZ - 0.032, cornerR - 0.012, mats.mujiOak);
+
+    const oak = new MeshBatcher();
+    const legXs = [x0 + legInset, x1 - legInset - legW];
+    const legZs = [z0 + legInset, z1 - legInset - legW];
+    for (const lx of legXs) {
+      for (const lz of legZs) {
+        oak.addBox(lx, lx + legW, 0, apronY0, lz, lz + legW, mats.mujiOak, { tile: 0.55, woodUV: true });
+      }
     }
-  }
-  oak.flush(g, 'DiningTableOak');
+    // Slim natural-oak cross stretchers near top of legs + brushed-steel telescoping slide rails
+    for (const lz of [z0 + legInset + 0.014, z1 - legInset - legW + 0.014]) {
+      oak.addBox(x0 + legInset + legW, x1 - legInset - legW, apronY0 - 0.022, apronY0, lz, lz + 0.026, mats.mujiOak, { tile: 0.5, woodUV: true });
+    }
+    // Visible hidden extension rail tracks under the apron
+    for (const rx of [x0 + 0.11, x1 - 0.13]) {
+      oak.addBox(rx, rx + 0.022, apronY0 - 0.014, apronY0 + 0.004, z0 + 0.07, z1 - 0.07, mats.brushedSteel, { cast: false });
+    }
 
+    if (!isExpanded) {
+      // Neatly stowed 500 mm travertine extension leaf tucked horizontally beneath the apron
+      oak.addBox(x0 + 0.055, x1 - 0.055, apronY0 - 0.024, apronY0 - 0.008, z0 + 0.18, z0 + 0.68, mats.travertineTableTop, { cast: false });
+    } else {
+      // Crisp hairline expansion seam across the tabletop where the 500 mm leaf locks flush
+      const seamZ = zWall - lenCompact;
+      oak.addBox(x0 + 0.012, x1 - 0.012, topY - 0.001, topY + 0.0012, seamZ - 0.002, seamZ + 0.002, mats.bevelShadow, { cast: false });
+    }
+    oak.flush(g, isExpanded ? 'DiningTableOakExpanded' : 'DiningTableOakCompact');
+
+    // Muji oak dining chairs along the two long sides (2 when compact 0.9 m, 4 when expanded 1.4 m)
+    const chairBatch = new MeshBatcher();
+    const chairZList = isExpanded ? [mm(1740), mm(2440)] : [mm(2340)];
+    for (const chZ of chairZList) {
+      addMujiChair(chairBatch, x0 - 0.105, chZ, -Math.PI / 2, mats, 0.88);
+      addMujiChair(chairBatch, x1 + 0.105, chZ, Math.PI / 2, mats, 0.88);
+    }
+    chairBatch.flush(g, isExpanded ? 'DiningChairsExpanded' : 'DiningChairsCompact');
+
+    return g;
+  }
+
+  const compactGroup = buildStateGroup(false);
+  const expandedGroup = buildStateGroup(true);
+  expandedGroup.visible = false;
+  root.add(compactGroup, expandedGroup);
+  parent.add(root);
+
+  const setExpanded = (expanded) => {
+    compactGroup.visible = !expanded;
+    expandedGroup.visible = !!expanded;
+  };
+  root.userData.setDiningTableExpanded = setExpanded;
+
+  return { root, setExpanded, cx, czCompact: zWall - lenCompact * 0.5, czExpanded: zWall - lenExpanded * 0.5 };
+}
+
+// Neo-Chinese / Nordic 3-Head Walnut Wood & Glass Dining Pendant Light
+// (新中式餐厅吊灯三头胡桃木色玻璃吊灯) centered above the dining table.
+function buildDiningPendantLight(parent, mats) {
+  const g = new THREE.Group();
+  g.name = 'DiningPendant_WalnutGlass3Head';
+  g.userData.isFurniture = true;
+
+  const b = new MeshBatcher();
+  const cx = mm(3300);
+  const cz = mm(2280);     // Centered above dining table zone (covers both 0.9 m & 1.4 m layouts)
+  const ceilY = 2.850;     // Living/Dining ceiling height
+  const barLenZ = 0.720;   // 720 mm linear solid walnut canopy bar aligned with table axis
+  const barWidX = 0.096;
+  const barH = 0.036;
+
+  // 1. Solid walnut wood (胡桃木色) linear ceiling canopy bar with subtle brass trim plate
+  b.addBox(cx - barWidX * 0.5, cx + barWidX * 0.5, ceilY - barH, ceilY, cz - barLenZ * 0.5, cz + barLenZ * 0.5, mats.walnutWood, { tile: 0.6, woodUV: true, cast: false });
+  b.addBox(cx - barWidX * 0.44, cx + barWidX * 0.44, ceilY - barH - 0.004, ceilY - barH, cz - barLenZ * 0.47, cz + barLenZ * 0.47, mats.brassAccent, { cast: false });
+
+  // 2. Three suspended walnut + glass lantern/bell pendant heads (bottom at Y = 1.54 m, ~79 cm above 75 cm tabletop)
+  const headOffsetsZ = [-0.24, 0.0, 0.24];
+  const cordTopY = ceilY - barH - 0.004;
+  const capTopY = 1.745;
+
+  // Seamless blown-glass bell/lantern shade profile (LatheGeometry, open-ended, zero internal discs)
+  const shadeProfile = [
+    new THREE.Vector2(0.036, 0.128),
+    new THREE.Vector2(0.044, 0.118),
+    new THREE.Vector2(0.068, 0.088),
+    new THREE.Vector2(0.084, 0.052),
+    new THREE.Vector2(0.086, 0.022),
+    new THREE.Vector2(0.079, 0.000),
+  ];
+  const shadeGeom = new THREE.LatheGeometry(shadeProfile, 28);
+  shadeGeom.computeVertexNormals();
+
+  for (const dz of headOffsetsZ) {
+    const hz = cz + dz;
+    // Brass ceiling strain-relief grommet + slim black braided suspension cord
+    b.addCyl(0.011, 0.014, 0.018, cx, cordTopY - 0.009, hz, mats.brassAccent, { seg: 12, cast: false });
+    const cordH = cordTopY - capTopY;
+    b.addCyl(0.0035, 0.0035, cordH, cx, capTopY + cordH * 0.5, hz, mats.aluminumFrame, { seg: 8, cast: false });
+
+    // Turned walnut wood upper holder / neck (胡桃木实木灯头)
+    b.addCyl(0.012, 0.018, 0.030, cx, capTopY - 0.015, hz, mats.brassAccent, { seg: 14, cast: false });
+    b.addCyl(0.022, 0.036, 0.052, cx, capTopY - 0.052, hz, mats.walnutWood, { seg: 18, cast: false });
+    b.addCyl(0.038, 0.038, 0.010, cx, capTopY - 0.082, hz, mats.brassAccent, { seg: 18, cast: false });
+
+    // Seamless blown-glass lantern/bell shade (玻璃灯罩, ~172 mm diameter, Y = 1.535..1.663)
+    const shadeMesh = new THREE.Mesh(shadeGeom, mats.pendantGlass);
+    shadeMesh.position.set(cx, 1.535, hz);
+    shadeMesh.castShadow = false;
+    shadeMesh.receiveShadow = false;
+    g.add(shadeMesh);
+
+    // Subtle thin walnut accent collar band around crown of glass shade
+    b.addCyl(0.040, 0.040, 0.008, cx, 1.660, hz, mats.walnutWood, { seg: 18, cast: false });
+
+    // Warm 3000K glowing frosted inner LED bulb globe inside the glass shade
+    b.addSphere(0.026, cx, 1.602, hz, mats.emissiveWarm, { wSeg: 14, hSeg: 10, cast: false });
+  }
+
+  b.flush(g, 'DiningPendant');
   parent.add(g);
-  return { x0, x1, z0, z1, cx, cz };
+  return g;
 }
 
 // ============================================================================
@@ -534,15 +650,9 @@ function buildFoyerAndDining(parent, mats, hooks) {
   hooks.attachToWall('W_TOP_MAIN', foyerWallGroup);
 
   b.flush(parent, 'FoyerAndDining');
-  buildMarbleDiningTable(parent, mats);
-
-  // One normal small Muji dining chair on each long side of the table.
-  // Table long sides: X = 2900 mm (kitchen) and X = 3700 mm (living).
-  // Chairs pulled up so the front of each seat sits just under the table edge.
-  const chairBatch = new MeshBatcher();
-  addMujiChair(chairBatch, mm(2791), mm(2315), -Math.PI / 2, mats, 0.90);
-  addMujiChair(chairBatch, mm(3809), mm(2315), Math.PI / 2, mats, 0.90);
-  chairBatch.flush(parent, 'DiningChairs');
+  const diningTable = buildExpandableTravertineDiningTable(parent, mats);
+  parent.userData.setDiningTableExpanded = diningTable.setExpanded;
+  buildDiningPendantLight(parent, mats);
 
   // Framed art on W_BATH_TOP (attached to W_BATH_TOP so it hides cleanly on wall cutaway!)
   const art1 = makeFramedArtGroup(mm(2660), 1.56, mm(2794), 0.46, 0.58, 'z-', 'arch', mats);

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -8,7 +8,6 @@ import { buildPath, CROSSFADE_SEC } from '../fp-path.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
-const esbuildBin = path.join(rootDir, 'node_modules/@esbuild/linux-x64/bin/esbuild');
 const outGlb = path.join(__dirname, 'eResidence3_Flat19A.glb');
 const outCamJson = path.join(__dirname, 'camera-path.json');
 
@@ -156,7 +155,13 @@ window.__EXPORT_GLB__ = async function () {
 const tmpEntry = path.join(__dirname, '.tmp-export-entry.js');
 const tmpBundle = path.join(__dirname, '.tmp-export-bundle.js');
 fs.writeFileSync(tmpEntry, entryJs, 'utf8');
-execFileSync(esbuildBin, [tmpEntry, '--bundle', '--format=iife', `--outfile=${tmpBundle}`], { cwd: rootDir, stdio: 'inherit' });
+await esbuild.build({
+  entryPoints: [tmpEntry],
+  bundle: true,
+  format: 'iife',
+  outfile: tmpBundle,
+  absWorkingDir: rootDir,
+});
 const bundleCode = fs.readFileSync(tmpBundle, 'utf8');
 fs.rmSync(tmpEntry, { force: true });
 fs.rmSync(tmpBundle, { force: true });

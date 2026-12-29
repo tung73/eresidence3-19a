@@ -196,6 +196,7 @@ export function buildHandoverFittings(mats, attachToWall = () => {}) {
   // =========================================================================
   const lightPoints = [
     { x: 4400, y: 2780, z: 1450, intensity: 3.4, dist: 9.0 }, // Living, Dining & Foyer
+    { x: 3300, y: 1740, z: 2280, intensity: 2.2, dist: 4.5 }, // 3-Head Walnut & Glass Dining Pendant Warm Wash
     { x: 2450, y: 2350, z: 3650, intensity: 2.4, dist: 6.5 }, // Kitchen, Bathroom & Corridor
     { x: 5750, y: 2780, z: 5450, intensity: 3.0, dist: 8.5 }, // BR1 & Master Bedroom
   ];

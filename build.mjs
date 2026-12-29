@@ -1,10 +1,9 @@
-import { execFileSync } from 'node:child_process';
+import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const esbuildBin = path.join(__dirname, 'node_modules/@esbuild/linux-x64/bin/esbuild');
 const distDir = path.join(__dirname, 'dist');
 const bundleJsPath = path.join(distDir, 'bundle.js');
 const distHtmlPath = path.join(distDir, 'index.html');
@@ -13,17 +12,14 @@ const rootHtmlPath = path.join(__dirname, 'index.html');
 fs.mkdirSync(distDir, { recursive: true });
 
 // Bundle Three.js + Flat 19A modules into a single zero-CDN ES bundle
-execFileSync(
-  esbuildBin,
-  [
-    path.join(__dirname, 'src/main.js'),
-    '--bundle',
-    '--minify',
-    '--format=iife',
-    `--outfile=${bundleJsPath}`,
-  ],
-  { stdio: 'inherit' }
-);
+await esbuild.build({
+  entryPoints: [path.join(__dirname, 'src/main.js')],
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  outfile: bundleJsPath,
+  absWorkingDir: __dirname,
+});
 
 const bundleJs = fs.readFileSync(bundleJsPath, 'utf8');
 
@@ -462,6 +458,7 @@ const html = `<!DOCTYPE html>
         <button id="btn-nav-pad" class="pill-btn is-active" type="button">Move Pad</button>
         <button id="btn-walls" class="pill-btn is-active" type="button">Walls: Auto</button>
         <button id="btn-furniture" class="pill-btn is-active" type="button">Muji 無印風</button>
+        <button id="btn-table-size" class="pill-btn" type="button">Table: 0.9×0.7m</button>
         <button id="btn-ceiling" class="pill-btn" type="button">Ceiling</button>
         <button id="btn-doors" class="pill-btn is-active" type="button">Doors Open</button>
         <button id="btn-dims" class="pill-btn" type="button">Dimensions (mm)</button>

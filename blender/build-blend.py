@@ -174,6 +174,9 @@ def upgrade_materials():
         if base == "bronzeGlass":
             make_arch_glass(mat, tint=(0.82, 0.72, 0.60, 1.0), refl_strength=0.16, rough=0.025)
             continue
+        if base == "pendantGlass":
+            make_arch_glass(mat, tint=(0.98, 0.93, 0.84, 1.0), refl_strength=0.22, rough=0.09)
+            continue
         if base == "glassBalustrade":
             make_arch_glass(mat, tint=(0.84, 0.94, 0.98, 1.0), refl_strength=0.18, rough=0.03)
             continue
@@ -202,6 +205,17 @@ def upgrade_materials():
         elif base == "bronzeFrame":
             set_input_safe(bsdf, "Metallic", 0.85)
             set_input_safe(bsdf, "Roughness", 0.28)
+        elif base == "brassAccent":
+            set_input_safe(bsdf, "Metallic", 0.90)
+            set_input_safe(bsdf, "Roughness", 0.24)
+        elif base == "walnutWood":
+            set_input_safe(bsdf, "Roughness", 0.38)
+            set_input_safe(bsdf, "Coat Weight", 0.20)
+            set_input_safe(bsdf, "Coat Roughness", 0.24)
+        elif base == "travertineTableTop":
+            set_input_safe(bsdf, "Roughness", 0.24)
+            set_input_safe(bsdf, "Coat Weight", 0.45)
+            set_input_safe(bsdf, "Coat Roughness", 0.14)
         elif base == "travertineStone":
             set_input_safe(bsdf, "Roughness", 0.62)
             set_input_safe(bsdf, "Coat Weight", 0.08)
@@ -228,6 +242,28 @@ def upgrade_materials():
             set_input_safe(bsdf, "Base Color", (0.018, 0.02, 0.024, 1.0))
             set_input_safe(bsdf, "Roughness", 0.05)
             set_input_safe(bsdf, "Coat Weight", 0.9)
+        elif base == "kitchenBacksplash":
+            # Dark charcoal-bronze tempered glass backsplash behind hob
+            set_input_safe(bsdf, "Roughness", 0.08)
+            set_input_safe(bsdf, "Metallic", 0.12)
+            set_input_safe(bsdf, "Coat Weight", 0.95)
+            set_input_safe(bsdf, "Coat Roughness", 0.03)
+        elif base == "kitchenCounter":
+            set_input_safe(bsdf, "Roughness", 0.18)
+            set_input_safe(bsdf, "Coat Weight", 0.45)
+            set_input_safe(bsdf, "Coat Roughness", 0.10)
+        elif base == "kitchenCabLower":
+            set_input_safe(bsdf, "Roughness", 0.30)
+            set_input_safe(bsdf, "Coat Weight", 0.18)
+            set_input_safe(bsdf, "Coat Roughness", 0.18)
+        elif base == "kitchenCabUpper":
+            set_input_safe(bsdf, "Roughness", 0.16)
+            set_input_safe(bsdf, "Coat Weight", 0.55)
+            set_input_safe(bsdf, "Coat Roughness", 0.08)
+        elif base == "marbleWhite":
+            set_input_safe(bsdf, "Roughness", 0.16)
+            set_input_safe(bsdf, "Coat Weight", 0.70)
+            set_input_safe(bsdf, "Coat Roughness", 0.06)
         elif base in ("ceramicWhite", "quartzCounter"):
             set_input_safe(bsdf, "Roughness", 0.14)
             set_input_safe(bsdf, "Coat Weight", 0.55)
@@ -259,16 +295,25 @@ def setup_world_sky():
     bg.location = (250, 0)
 
     sky = nt.nodes.new("ShaderNodeTexSky")
-    sky.sky_type = "NISHITA"
-    sky.sun_disc = True
-    sky.sun_size = math.radians(1.2)
-    sky.sun_intensity = 0.85
-    sky.sun_elevation = math.radians(34.0)
-    sky.sun_rotation = math.radians(-108.0)
-    sky.altitude = 65.0
-    sky.air_density = 1.25
-    sky.dust_density = 1.2
-    sky.ozone_density = 1.0
+    for st in ("NISHITA", "MULTIPLE_SCATTERING", "SINGLE_SCATTERING"):
+        try:
+            sky.sky_type = st
+            break
+        except TypeError:
+            continue
+    for attr, val in (
+        ("sun_disc", True),
+        ("sun_size", math.radians(1.2)),
+        ("sun_intensity", 0.85),
+        ("sun_elevation", math.radians(34.0)),
+        ("sun_rotation", math.radians(-108.0)),
+        ("altitude", 65.0),
+        ("air_density", 1.25),
+        ("dust_density", 1.2),
+        ("ozone_density", 1.0),
+    ):
+        if hasattr(sky, attr):
+            setattr(sky, attr, val)
     sky.location = (-50, 0)
 
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
@@ -318,12 +363,14 @@ def setup_interior_lights():
     amber_led = (1.0, 0.84, 0.60)
 
     add_area_light(coll, "Light_Foyer",       (1.10, 2.48, 0.75), energy=22.0, size_x=0.65, color=warm_muji)
-    add_area_light(coll, "Light_Dining",      (3.05, 2.40, 2.00), energy=36.0, size_x=0.80, color=warm_muji)
+    add_area_light(coll, "Light_Dining",      (3.05, 2.40, 2.00), energy=30.0, size_x=0.80, color=warm_muji)
+    add_area_light(coll, "Light_DiningPendant", (3.30, 1.50, 2.28), energy=22.0, size_x=0.22, size_y=0.72, color=(1.0, 0.88, 0.68))
     add_area_light(coll, "Light_LivingHall",  (5.55, 2.74, 1.50), energy=55.0, size_x=1.40, size_y=1.10, color=warm_muji)
     # New 1600 mm entry cabinet warm LED wash under smoked-bronze glass cabinet + soft glass-box interior glow
     add_area_light(coll, "Light_EntryCab_WashLED",  (2.95, 1.93, 0.34), energy=18.0, size_x=1.12, size_y=0.10, color=amber_led)
     add_area_light(coll, "Light_EntryCab_GlassLED", (2.95, 2.25, 0.34), energy=9.0,  size_x=1.08, size_y=0.08, color=amber_led)
-    add_area_light(coll, "Light_Kitchen",     (1.15, 2.38, 2.85), energy=50.0, size_x=0.90, size_y=1.40, color=neutral_w)
+    add_area_light(coll, "Light_Kitchen",     (1.22, 2.38, 2.55), energy=46.0, size_x=0.85, size_y=1.10, color=neutral_w)
+    add_area_light(coll, "Light_KitchenSink", (1.08, 2.38, 3.78), energy=32.0, size_x=0.85, size_y=0.90, color=neutral_w)
     add_area_light(coll, "Light_Bathroom",    (3.05, 2.34, 3.65), energy=45.0, size_x=1.10, size_y=0.90, color=neutral_w)
     add_area_light(coll, "Light_Corridor",    (4.62, 2.38, 3.55), energy=24.0, size_x=0.55, size_y=0.90, color=warm_muji)
     add_area_light(coll, "Light_KidBR1",      (6.15, 2.74, 3.85), energy=52.0, size_x=1.20, size_y=1.00, color=warm_muji)
@@ -388,7 +435,16 @@ def setup_cameras(cam_data):
             cam.keyframe_insert(data_path="rotation_quaternion", frame=fr)
 
         if cam.animation_data and cam.animation_data.action:
-            for fc in cam.animation_data.action.fcurves:
+            act = cam.animation_data.action
+            fcurves = []
+            if hasattr(act, "fcurves"):
+                fcurves = list(act.fcurves)
+            elif hasattr(act, "layers"):
+                for layer in act.layers:
+                    for strip in layer.strips:
+                        for bag in getattr(strip, "channelbags", []):
+                            fcurves.extend(bag.fcurves)
+            for fc in fcurves:
                 for kp in fc.keyframe_points:
                     kp.interpolation = "LINEAR"  # Already smoothly Slerp-damped per 30fps frame!
 
@@ -434,6 +490,8 @@ def configure_render():
     scene.render.resolution_x = 1280
     scene.render.resolution_y = 720
     scene.render.resolution_percentage = 100
+    if hasattr(scene.render.image_settings, "media_type"):
+        scene.render.image_settings.media_type = "VIDEO"
     scene.render.image_settings.file_format = "FFMPEG"
     scene.render.ffmpeg.format = "MPEG4"
     scene.render.ffmpeg.codec = "H264"

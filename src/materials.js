@@ -830,6 +830,7 @@ export function createMaterials() {
   const interiorWood = createSeamlessWoodSet([180, 148, 114], 402, 0.9);
   const mujiOakSet = createSeamlessWoodSet([202, 164, 118], 701, 0.95);
   const mujiOakDarkSet = createSeamlessWoodSet([172, 134, 92], 702, 1.05);
+  const walnutWoodSet = createSeamlessWoodSet([88, 56, 36], 709, 1.08);
 
   return {
     // Grounding soft contact shadows
@@ -1252,6 +1253,40 @@ export function createMaterials() {
       emissive: 0xffdfad,
       emissiveIntensity: 0.55,
       roughness: 0.85,
+    }),
+    walnutWood: new THREE.MeshStandardMaterial({
+      map: walnutWoodSet.map,
+      roughnessMap: walnutWoodSet.roughnessMap,
+      normalMap: walnutWoodSet.normalMap,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughness: 0.42,
+      metalness: 0.03,
+    }),
+    brassAccent: new THREE.MeshStandardMaterial({
+      color: 0xc5a267,
+      roughness: 0.28,
+      metalness: 0.85,
+      envMapIntensity: 1.4,
+    }),
+    pendantGlass: new THREE.MeshStandardMaterial({
+      color: 0xfff4e2,
+      emissive: 0xffdfae,
+      emissiveIntensity: 0.22,
+      opacity: 0.46,
+      transparent: true,
+      roughness: 0.14,
+      metalness: 0.05,
+      envMapIntensity: 1.5,
+      side: THREE.DoubleSide,
+    }),
+    travertineTableTop: new THREE.MeshStandardMaterial({
+      map: travertine.map,
+      roughnessMap: travertine.roughnessMap,
+      normalMap: travertine.normalMap,
+      normalScale: new THREE.Vector2(0.35, 0.35),
+      roughness: 0.26,
+      metalness: 0.04,
+      envMapIntensity: 1.25,
     }),
     kidBlue: new THREE.MeshStandardMaterial({
       color: 0x8da6b9,

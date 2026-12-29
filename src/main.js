@@ -82,6 +82,7 @@ const state = {
   doorProgress: 1,
   dimsOn: false,
   furnitureOn: true,
+  tableExpanded: false,
   wallMode: 'auto', // 'auto' | 'low' | 'full'
   lighting: 'noon',
   activeView: 'dollhouse',
@@ -132,7 +133,7 @@ const CAMERA_PRESETS = {
     ceiling: true,
     wallMode: 'auto',
     fov: 56,
-    info: 'Living & Dining: Oatmeal sofa + custom entry cabinet · 800 × 950 mm marble dining table with 2 Muji chairs · slatted oak TV wall',
+    info: 'Living & Dining: Oatmeal sofa + 1600 mm travertine entry cabinet · 0.9×0.7 m (expandable to 1.4×0.7 m) travertine dining table + 3-head walnut glass pendant',
   },
   balcony: {
     label: 'Balcony',
@@ -336,6 +337,17 @@ function setFurniture(on) {
   scheduleRender(true);
 }
 
+function setTableExpanded(expanded) {
+  state.tableExpanded = !!expanded;
+  furniture.userData.setDiningTableExpanded?.(state.tableExpanded);
+  const btn = document.getElementById('btn-table-size');
+  if (btn) {
+    btn.textContent = state.tableExpanded ? 'Table: 1.4×0.7m' : 'Table: 0.9×0.7m';
+    btn.classList.toggle('is-active', state.tableExpanded);
+  }
+  scheduleRender(true);
+}
+
 const WALL_MODE_LABELS = {
   auto: 'Walls: Auto',
   low: 'Walls: Low',
@@ -379,6 +391,7 @@ document.getElementById('btn-ceiling')?.addEventListener('click', () => setCeili
 document.getElementById('btn-doors')?.addEventListener('click', () => setDoors(!state.doorsOpen));
 document.getElementById('btn-dims')?.addEventListener('click', () => setDims(!state.dimsOn));
 document.getElementById('btn-furniture')?.addEventListener('click', () => setFurniture(!state.furnitureOn));
+document.getElementById('btn-table-size')?.addEventListener('click', () => setTableExpanded(!state.tableExpanded));
 document.getElementById('btn-walls')?.addEventListener('click', cycleWallMode);
 
 const mobileOptionsBtn = document.getElementById('btn-mobile-options');
@@ -854,6 +867,7 @@ window.__FLAT_19A__ = {
   setDoors,
   setDims,
   setFurniture,
+  setTableExpanded,
   setWallMode,
   setLighting,
   renderPhoto,

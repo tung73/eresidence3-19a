@@ -41,8 +41,20 @@ export function startStaticServer(dirs) {
 }
 
 export async function launchChromeCDP(cdpPort, winW, winH) {
-  const chrome = spawn(
+  const candidates = [
+    process.env.CHROME_BIN,
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].filter(Boolean);
+  const chromeBin = candidates.find((p) => fs.existsSync(p));
+  if (!chromeBin) {
+    throw new Error(`No Chrome/Chromium binary found (checked: ${candidates.join(', ')})`);
+  }
+  const chrome = spawn(
+    chromeBin,
     [
       '--headless=new',
       `--remote-debugging-port=${cdpPort}`,
@@ -50,9 +62,9 @@ export async function launchChromeCDP(cdpPort, winW, winH) {
       '--disable-gpu-sandbox',
       '--enable-webgl',
       '--ignore-gpu-blocklist',
-      '--use-gl=angle',
-      '--use-angle=swiftshader',
-      '--enable-unsafe-swiftshader',
+      ...(process.platform === 'darwin'
+        ? []
+        : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
       `--window-size=${winW},${winH}`,
       'about:blank',
     ],
